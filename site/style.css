@@ -86,33 +86,31 @@ html[data-script="native"] h1, html[data-script="native"] h2, html[data-script="
 .script-switch button[aria-pressed="true"] { background: var(--sun); border-color: var(--ink); }
 .script-switch .sg { font-size: 18px; line-height: 1; font-family: 'Meepler Scripts', 'Bricolage Grotesque', sans-serif; }
 
-.langs { margin-top: 12px; }
-.langs ul { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; padding-bottom: 10px; }
+.tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.langs { position: relative; }
 .chip {
-  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font: 600 14.5px/1 var(--font-body); color: var(--ink);
-  text-decoration: none; background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; min-height: 40px;
-  box-shadow: var(--shadow-sm); transition: transform .12s ease, box-shadow .12s ease, background-color .12s;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap; font: 700 15px/1 var(--font-body); color: var(--ink);
+  text-decoration: none; background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; min-height: 42px;
   -webkit-tap-highlight-color: transparent;
 }
-.chip:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); background: #fffbea; }
-.chip:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
-.chip[aria-current="page"] { background: var(--ink); color: var(--on-ink); box-shadow: inset 0 -3px 0 var(--grape), 0 0 0 var(--ink); transform: translate(2px, 2px); font-weight: 800; }
-.chip[aria-current="page"]::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); }
-.chip .ls { font-family: 'Meepler Scripts', sans-serif; font-size: 15px; color: var(--grape); padding-left: 7px; border-left: 2px solid currentColor; line-height: 1; }
+summary.chip { list-style: none; cursor: pointer; box-shadow: var(--shadow-sm); }
+summary.chip::-webkit-details-marker { display: none; }
+summary.chip:hover { background: #fffbea; }
+.langs[open] summary.chip { background: var(--sun); }
+.caret { width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg); }
+.langs[open] .caret { transform: translateY(2px) rotate(225deg); }
+.langs nav {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: max-content; min-width: 230px; max-width: calc(100vw - 32px);
+  max-height: min(70vh, 520px); overflow-y: auto; background: var(--surface); border: var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); padding: 6px;
+}
+.langs ul { list-style: none; margin: 0; padding: 0; }
+.langs li .chip { border-color: transparent; border-radius: 12px; justify-content: space-between; gap: 16px; font-weight: 600; }
+.langs li .chip:hover { background: var(--bg); }
+.langs li .chip[aria-current="page"] { background: var(--ink); color: var(--on-ink); font-weight: 800; }
+.chip .ls { font-family: 'Meepler Scripts', sans-serif; font-size: 15px; color: var(--grape); line-height: 1; }
 .chip[aria-current="page"] .ls { color: var(--sun); }
-@media (min-width: 900px) { .langs ul { gap: 8px; } .chip { padding: 8px 12px; font-size: 14px; } }
 .chip:lang(zh), .chip:lang(ja) { font-family: 'Figtree', var(--cjk-sc), var(--cjk-ja), sans-serif; }
 
-@media (max-width: 899px) {
-  /* One scrollable row of buttons on phones: compact, the page itself never scrolls sideways. */
-  .langs ul {
-    flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-right: 24px;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
-  }
-  .langs ul::-webkit-scrollbar { display: none; }
-  .langs li { scroll-snap-align: center; flex: none; }
-}
 @media (max-width: 420px) {
   .script-switch .sw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .script-switch button { padding: 7px 11px; }
@@ -279,3 +277,8 @@ details[open] .answer { animation: drop .25s ease-out; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Cabecera: el logo no se encoge y queda alineado con la primera fila de controles. */
+.top-row { align-items: flex-start; }
+.logo { flex: none; min-height: 42px; }
+.logo-mark { flex: none; }

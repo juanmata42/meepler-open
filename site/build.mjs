@@ -108,12 +108,17 @@ ${conlang ? `<script>try{if(localStorage.getItem('meepler-script')==='latin')doc
 <header class="top">
 <div class="wrap top-row">
 <a class="logo" href="${root}${lang === 'en' ? '' : `${lang}/`}" aria-label="Meepler">${meeple('#ff5a3c', 'logo-mark')}<span>meepler<b>.</b></span></a>
+<div class="tools">
+<details class="langs">
+<summary class="chip" aria-label="${esc(t.language)}: ${LANGS[lang]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span lang="${lang}">${LANGS[lang]}</span><span class="caret" aria-hidden="true"></span></summary>
+<nav aria-label="${esc(t.language)}"><ul>${AVAILABLE.map(langLink).join('')}</ul></nav>
+</details>
 ${conlang ? `<div class="script-switch" role="group" aria-label="Alphabet: ${SCRIPT_NAME[lang]} / Latin">
 <button type="button" data-script-set="native" aria-pressed="true"><span class="sg" aria-hidden="true">${esc(NATIVE[lang](lang === 'tlh' ? 'pIqaD' : 'tengwar'))}</span><span class="sw">${SCRIPT_NAME[lang]}</span></button>
 <button type="button" data-script-set="latin" aria-pressed="false"><span class="sg" aria-hidden="true">Abc</span><span class="sw">Latin</span></button>
 </div>` : ''}
 </div>
-<nav class="langs" aria-label="${esc(t.language)}"><ul class="wrap">${AVAILABLE.map(langLink).join('')}</ul></nav>
+</div>
 </header>
 <main id="main">
 <section class="hero">
@@ -206,8 +211,9 @@ document.querySelectorAll('[data-script-set]').forEach(function (button, _, all)
     sync();
   });
 });
-var current = document.querySelector('.langs [aria-current]');
-if (current) { var list = current.closest('ul'); list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2; }
+var menu = document.querySelector('details.langs');
+document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
 </script>
 </body>
 </html>
