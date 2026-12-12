@@ -8,12 +8,16 @@ import { useStore } from '../../lib/store';
 import { Avatar, Button, Chip, GameBox, Sheet } from '../../ui';
 import { Choice, useAction } from '../library/common';
 import { localDay, plain } from '../library/format';
-import { locale, t } from '../../i18n';
+import { locale, t, tn } from '../../i18n';
 
 /** Partida a editar, o nueva (con o sin juego ya elegido). */
 export interface PlayTarget {
   play?: Play;
   gameId?: string;
+  /** Nueva desde Jugar: quiénes jugaban, la sesión y cuántos invitados dijeron. */
+  personIds?: string[];
+  sessionId?: string | null;
+  guests?: number;
 }
 
 interface Props {
@@ -36,17 +40,20 @@ const WHO_KEY = 'meepler.lastPlayers';
 /** 'none': sin apuntar (o empate). Un id de persona, o 'won' / 'lost' en cooperativos. */
 type Result = string;
 
-function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: () => void }) {
+function PlayForm({ play, gameId: initialGame, personIds: initialPeople, sessionId, guests: guestCount = 0, onDone }: PlayTarget & { onDone: () => void }) {
   const { data, gameById, playerById } = useStore();
   const { run, busy } = useAction();
   const [gameId, setGameId] = useState(play?.gameId ?? initialGame ?? null);
   const [personIds, setPersonIds] = useState<string[]>(() => {
     if (play) return play.personIds;
+    const given = initialPeople?.filter((id) => playerById.has(id)) ?? [];
+    if (given.length) return given;
     const last = (localStorage.getItem(WHO_KEY)?.split(',') ?? []).filter((id) => playerById.has(id));
     return last.length ? last : data.people.slice(0, 2).map((p) => p.id);
   });
+  // Nueva: sin resultado marcado, que lo elija quien apunta.
   const [result, setResult] = useState<Result>(
-    play?.winnerPersonId ?? (play?.coopWon === true ? 'won' : play?.coopWon === false ? 'lost' : 'none'),
+    play ? (play.winnerPersonId ?? (play.coopWon === true ? 'won' : play.coopWon === false ? 'lost' : 'none')) : '',
   );
   const [playedOn, setPlayedOn] = useState(play?.playedOn ?? localDay());
   const [times, setTimes] = useState({
@@ -106,6 +113,7 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
     const minutes = (v: string) => (v.trim() === '' ? null : Math.round(Number(v)));
     const input = {
       gameId: game!.id,
+      ...(play ? {} : { sessionId: sessionId ?? null }),
       personIds,
       playedOn,
       winnerPersonId: !coop && personIds.includes(result) ? result : null,
@@ -132,6 +140,8 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
   const players = personIds.flatMap((id) => playerById.get(id) ?? []);
   // Invitados: los que juegan esta, y luego el resto por nombre.
   const guests = [...(data.guests ?? [])].sort((a, b) => Number(personIds.includes(b.id)) - Number(personIds.includes(a.id)));
+  // Invitados que dijeron en Jugar y aún no están marcados (solo era un número: aquí se les pone nombre).
+  const guestsLeft = play ? 0 : guestCount - guests.filter((g) => personIds.includes(g.id)).length;
   const days: Array<readonly [string, string]> = [[localDay(), t('Hoy')], [localDay(1), t('Ayer')]];
 
   return (
@@ -151,6 +161,11 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
         ))}
         {guestName === null && <Chip onClick={() => setGuestName('')}>{t('+ Invitado')}</Chip>}
       </div>
+      {guestsLeft > 0 && guestName === null && (
+        <p className="muted">
+          {tn(guestsLeft, 'Dijisteis que jugaba {n} invitado: tocad «+ Invitado» para apuntarlo.', 'Dijisteis que jugaban {n} invitados: tocad «+ Invitado» para apuntarlos.')}
+        </p>
+      )}
       {guestName !== null && (
         <div className="row journal-guest">
           <input

@@ -107,7 +107,7 @@ export function MoodPage() {
             onChange={() => setSearch(null)}
             onPick={async (game, shown) => {
               playSound('yes');
-              const con = answers.participantIds.join(',');
+              const con = answers.participantIds.join(',') + (answers.guests ? `&invitados=${answers.guests}` : '');
               try {
                 const session = await api.sessions.pick({
                   participantIds: answers.participantIds,

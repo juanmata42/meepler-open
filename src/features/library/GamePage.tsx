@@ -18,6 +18,7 @@ import { TagsEditor } from './TagsEditor';
 import { GameRecord } from './GameRecord';
 import { euros, PRICE_TYPES } from './money';
 import { gameRecord } from '../journal/stats';
+import { placeName } from '../shelves/model';
 import { locale, t } from '../../i18n';
 import { ts } from '../../i18n/server';
 
@@ -102,6 +103,16 @@ function GameSheet({ game }: { game: Game }) {
           <div className="library-hero">
             <GameBox game={game} width={170} height={170} eager />
             <div className="row">
+              {shelf && game.placement && (
+                <Link
+                  to={`/?juego=${encodeURIComponent(game.id)}`}
+                  className="chip chip-btn library-where"
+                  aria-label={t('Ver dónde está: {place}', { place: placeName(shelf, game.placement.col, game.placement.row) })}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
+                  {placeName(shelf, game.placement.col, game.placement.row)}
+                </Link>
+              )}
               {players && <Chip>{players}</Chip>}
               {game.bestPlayers !== null && <Chip>{t('Ideal {n}', { n: game.bestPlayers })}</Chip>}
               {game.minAge !== null && <Chip>{t('{n}+ años', { n: game.minAge })}</Chip>}

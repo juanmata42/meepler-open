@@ -391,6 +391,10 @@ function Box({ box, game, x, y, names, ghost, landed, lit, marked, hidden, onPic
       {!ghost && names && shape === 'box' && (
         <BoxLabel name={game.name} expansion={game.isExpansion} x={x} y={y} w={w} h={h} vertical={vertical} plateOnly={names === 'plate'} />
       )}
+      {/* La caja buscada, marcada ella misma (no solo su hueco). */}
+      {lit && !ghost && (
+        <rect className="shelves-lit" x={x - 0.5} y={y - 0.5} width={w + 1} height={h + 1} rx={0.6} fill="none" stroke="var(--tomato)" strokeWidth={4} vectorEffect="non-scaling-stroke" />
+      )}
       {marked && !ghost && <circle cx={x + w / 2} cy={y + Math.min(2.4, h / 2)} r={1.3} fill="var(--tomato)" stroke={INK} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />}
     </g>
   );

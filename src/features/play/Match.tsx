@@ -43,6 +43,8 @@ export function MatchView({ session, game, celebrate }: { session: Session; game
     : majority
       ? t('La mayoría dijo sí y nadie dijo que no a…')
       : t('Lo habéis elegido vosotros:');
+  // Los invitados no votan: son los jugadores de los filtros que no participan.
+  const guests = Math.max(0, (session.filters.players ?? 0) - session.participantIds.length);
   const [a, b] = [people[0]?.color ?? 'var(--tomato)', people[1]?.color ?? 'var(--grape)'];
   return (
     <div className="play-match" role="dialog" aria-modal="true" aria-label={t('¡Coincidís!')}>
@@ -77,7 +79,7 @@ export function MatchView({ session, game, celebrate }: { session: Session; game
         </motion.h1>
         <p className="play-match-sub">{subtitle}</p>
         <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.55 }}>
-          <ChosenGame game={game} participantIds={session.participantIds} sessionId={session.id} />
+          <ChosenGame game={game} participantIds={session.participantIds} sessionId={session.id} guests={guests} />
         </motion.div>
         <Link to="/jugar" className="play-match-back">{t('Volver a Jugar')}</Link>
       </div>

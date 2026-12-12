@@ -6,12 +6,12 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import type { Game } from '../../../shared/types';
 import { useStore } from '../../lib/store';
 import { Button, Chip, EmptyState, PageHeader } from '../../ui';
-import { LogPlaySheet } from './LogPlay';
+import { PlaySheet } from '../journal/PlaySheet';
 import { complexityText, playersText } from './logic';
 import { GameFace, PlayTimeBar, Ratings, WhereIsIt } from './parts';
 import { t } from '../../i18n';
 
-export function ChosenGame({ game, participantIds, sessionId }: { game: Game; participantIds: string[]; sessionId?: string | null }) {
+export function ChosenGame({ game, participantIds, sessionId, guests = 0 }: { game: Game; participantIds: string[]; sessionId?: string | null; guests?: number }) {
   const { data } = useStore();
   const [logging, setLogging] = useState(false);
   const [logged, setLogged] = useState(false);
@@ -33,12 +33,10 @@ export function ChosenGame({ game, participantIds, sessionId }: { game: Game; pa
       ) : (
         <Button size="lg" block onClick={() => setLogging(true)}>{t('+ Apuntar partida')}</Button>
       )}
-      <LogPlaySheet
-        open={logging}
+      {/* El mismo formulario que en Partidas, con el juego, quiénes jugáis y la sesión ya puestos. */}
+      <PlaySheet
+        target={logging ? { gameId: game.id, personIds: participantIds, sessionId, guests } : null}
         onClose={() => setLogging(false)}
-        game={game}
-        personIds={participantIds}
-        sessionId={sessionId}
         onSaved={() => setLogged(true)}
       />
     </div>
@@ -51,11 +49,12 @@ export function ChosenPage() {
   const { gameById, me } = useStore();
   const game = gameById.get(gameId ?? '');
   const participantIds = params.get('con')?.split(',').filter(Boolean) ?? [me.id];
+  const guests = Math.max(0, Number(params.get('invitados')) || 0);
   return (
     <>
       <PageHeader title={t('¡A jugar!')} subtitle={t('Lo que habéis elegido')} back="/jugar" />
       {game ? (
-        <ChosenGame game={game} participantIds={participantIds} sessionId={params.get('sesion')} />
+        <ChosenGame game={game} participantIds={participantIds} sessionId={params.get('sesion')} guests={guests} />
       ) : (
         <EmptyState title={t('Ese juego ya no está')} text={t('Puede que lo hayáis borrado de la ludoteca.')} action={<Link to="/jugar" className="play-linkbtn btn btn-ink btn-md">{t('Volver a Jugar')}</Link>} />
       )}

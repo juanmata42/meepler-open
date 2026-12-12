@@ -97,8 +97,12 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard({
             </div>
           </div>
         )}
-        {reasons.length > 0 && <ul className="play-reasons play-reasons-sm">{reasons.map((r) => <li key={r}>{ts(r)}</li>)}</ul>}
-        {stale && <div className="play-stale">{stale}</div>}
+        {(reasons.length > 0 || stale) && (
+          <ul className="play-reasons play-reasons-sm">
+            {reasons.map((r) => <li key={r}>{ts(r)}</li>)}
+            {stale && <li>{stale}</li>}
+          </ul>
+        )}
       </div>
     </motion.article>
   );

@@ -47,6 +47,9 @@
 .shelves-layout { display: flex; flex-direction: column; gap: 18px; }
 .shelves-stage { display: flex; flex-direction: column; gap: 10px; }
 .shelves-stage .shelves-svg { width: 100%; max-height: 64dvh; }
+/* Estantería muy ancha y baja: no se encoge por debajo de una escala legible; se desliza en horizontal. */
+.shelves-scroll.is-wide { overflow-x: auto; padding: 8px 4px; margin: -8px -4px; }
+.shelves-scroll.is-wide .shelves-svg { min-width: var(--shelf-min); max-height: none; }
 .shelves-floor { height: 5px; margin: -14px 4px 0; border-radius: 3px; background: var(--ink); }
 .shelves-hint { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
 .shelves-stats { display: flex; flex-wrap: wrap; gap: 6px; }

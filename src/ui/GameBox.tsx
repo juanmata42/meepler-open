@@ -37,7 +37,7 @@ export function GameBox({ game, variant = 'cover', width, height, plate = true, 
       {variant === 'cover' && game.colorSecondary && <i style={{ background: game.colorSecondary }} />}
       <span>{game.name}</span>
       {image && <CoverImage url={image} eager={eager} />}
-      {image && plate && <b className="gamebox-plate">{game.name}</b>}
+      {image && plate && <b className="gamebox-plate"><small>{game.name}</small></b>}
     </Tag>
   );
 }

@@ -26,6 +26,7 @@ textarea.input { resize: vertical; }
 .library-detail { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); align-items: start; }
 .library-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .library-hero .row { justify-content: center; }
+.library-where { background: var(--die); color: var(--ink); text-decoration: none; }
 .library-hero .gamebox-cover span { font-size: 21px; padding: 10px; }
 .library-since { padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 800; text-align: center; }
 .library-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }

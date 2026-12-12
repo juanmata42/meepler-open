@@ -54,6 +54,7 @@ export const SORTS = [
   ['short', t('Orden: más cortos')],
   ['easy', t('Orden: más sencillos')],
   ['new', t('Orden: añadidos hace poco')],
+  ['price', t('Orden: más caros')],
 ] as const;
 export type SortKey = (typeof SORTS)[number][0];
 
@@ -117,6 +118,8 @@ export function applyFilters(games: Game[], tags: Tag[], f: Filters): Game[] {
     short: (g) => totalMinutes(g) ?? 1e9,
     easy: (g) => g.complexity ?? 1e9,
     new: (g) => -Date.parse(g.createdAt),
+    // Los que no tienen precio, al final.
+    price: (g) => (g.priceEur === null ? Infinity : -g.priceEur),
   };
   const key = by[f.sort];
   return found.sort((a, b) => key(a) - key(b) || collator.compare(a.name, b.name));

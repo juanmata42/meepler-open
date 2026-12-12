@@ -1,10 +1,10 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
 // Lo invertido en la ludoteca: el total, en qué se ha ido y cuánto sale cada partida.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useStore } from '../../lib/store';
-import { Card, EmptyState, PageHeader } from '../../ui';
+import { Button, Card, EmptyState, PageHeader } from '../../ui';
 import { euros, moneyStats } from './money';
 import { t, tn } from '../../i18n';
 
@@ -24,6 +24,7 @@ export function MoneyPage() {
   const { data } = useStore();
   const stats = moneyStats(data.games);
   const missing = stats.missing.length;
+  const [allMissing, setAllMissing] = useState(false);
 
   return (
     <>
@@ -94,11 +95,13 @@ export function MoneyPage() {
             <Card className="stack">
               <h2>{t('Sin precio ({n})', { n: missing })}</h2>
               <ul className="library-money-missing">
-                {stats.missing.slice(0, 12).map((g) => (
+                {(allMissing ? stats.missing : stats.missing.slice(0, 12)).map((g) => (
                   <li key={g.id}><Link to={`/ludoteca/${g.id}`}>{g.name}</Link></li>
                 ))}
               </ul>
-              {missing > 12 && <p className="muted">{t('Y {n} más.', { n: missing - 12 })}</p>}
+              {missing > 12 && !allMissing && (
+                <Button variant="line" size="sm" onClick={() => setAllMissing(true)}>{t('Ver {n} más', { n: missing - 12 })}</Button>
+              )}
             </Card>
           )}
         </div>

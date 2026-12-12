@@ -66,8 +66,10 @@
 .gamebox-plate {
   position: absolute; left: 5px; right: 5px; bottom: 5px; display: none; padding: 3px 6px; border-radius: 5px;
   background: rgba(255, 255, 255, 0.82); color: #1b1530; font-size: 11.5px; font-weight: 800; line-height: 1.15;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  overflow: hidden; text-align: center; overflow-wrap: anywhere;
 }
+/* Hasta dos líneas: en una serie con el mismo comienzo, la segunda es la que distingue cada juego. */
+.gamebox-plate small { display: -webkit-box; overflow: hidden; font-size: inherit; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 .cover.is-ready ~ .gamebox-plate { display: block; }
 .gamebox span { max-width: calc(100% - 6px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gamebox-cover { align-items: flex-end; justify-content: flex-start; border-radius: 8px; }

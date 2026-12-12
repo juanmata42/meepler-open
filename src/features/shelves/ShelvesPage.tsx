@@ -2,8 +2,8 @@
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
 // Portada: vuestras estanterías de frente. Toca una caja y sale de su hueco.
 import { locale, t, tn } from '../../i18n';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { cellKey } from '../../../shared/arrange';
 import { playSound } from '../../lib/sound';
 import { useStore } from '../../lib/store';
@@ -13,11 +13,14 @@ import { BoxOverlay, type Pulled } from './BoxOverlay';
 import { FrontOverlay } from './FrontOverlay';
 import { itemText, itemWords } from './items';
 import { fold, placeName, roomName, useShelfViews, type CellView } from './model';
-import { ShelfSvg } from './ShelfSvg';
+import { ShelfSvg, shelfViewBox } from './ShelfSvg';
 import { groupByWall, roomOf, wallOf, wallsIn } from '../../../shared/wall';
 import { WallView } from './WallView';
 import { useProposalList } from '../proposals/data';
 import { loadRemembered, pickShelf, remember } from './remember';
+
+/** Escala mínima de una estantería muy ancha: píxeles por centímetro. */
+const MIN_PX_PER_CM = 3;
 
 export function ShelvesPage() {
   const { data, gameById } = useStore();
@@ -50,6 +53,30 @@ export function ShelvesPage() {
     return map;
   }, [views]);
 
+  /** Lleva la vista a la caja encendida (o a la estantería), también en horizontal si hay scroll. */
+  const showLit = (gameId: string) =>
+    window.setTimeout(() => {
+      const box = gameId ? stage.current?.querySelector(`[data-game="${CSS.escape(gameId)}"]`) : null;
+      (box ?? stage.current)?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    }, 50);
+
+  // Desde la ficha de un juego (?juego=id): su estantería, con la caja marcada.
+  const [params, setParams] = useSearchParams();
+  const wanted = params.get('juego');
+  useEffect(() => {
+    if (!wanted || !views.length) return;
+    const p = gameById.get(wanted)?.placement;
+    const view = p && views.find((v) => v.shelf.id === p.shelfId);
+    if (p && view) {
+      setSaved((current) => remember(current, view.shelf));
+      setWall(false);
+      setLit({ shelfId: p.shelfId, col: p.col, row: p.row, gameId: wanted });
+      showLit(wanted);
+    }
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, views, gameById, setParams]);
+
   const unplaced = data.games.filter((g) => !g.archived && !g.placement).length;
 
   if (!views.length) {
@@ -77,6 +104,9 @@ export function ShelvesPage() {
   const pulledCell = pulledGame?.placement ? cellOf.get(cellKey(pulledGame.placement)) : undefined;
   const shelf = active!.shelf;
   const openedCell = opened ? cellOf.get(cellKey(opened)) : undefined;
+  // Muy ancha y baja (p. ej. una balda de 3 m): escala mínima y scroll horizontal, para poder leer los lomos.
+  const box = shelfViewBox(active!);
+  const wide = box.w / box.h > 3 ? Math.round(box.w * MIN_PX_PER_CM) : 0;
   /** "Pared 2" si su habitación tiene más de un muro. */
   const wallTag = (s: typeof shelf) => (wallsIn(data.shelves, s.room).length > 1 ? wallOf(s) : null);
 
@@ -97,7 +127,7 @@ export function ShelvesPage() {
           choose(shelfId);
           setWall(false);
           setLit({ shelfId, col, row, gameId: '' });
-          window.setTimeout(() => stage.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+          showLit('');
         }}
         onFound={(gameId) => {
           const game = gameById.get(gameId)!;
@@ -109,7 +139,7 @@ export function ShelvesPage() {
           choose(p.shelfId);
           setWall(false);
           setLit({ shelfId: p.shelfId, col: p.col, row: p.row, gameId });
-          window.setTimeout(() => stage.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+          showLit(gameId);
         }}
       />
 
@@ -141,6 +171,7 @@ export function ShelvesPage() {
 
       <div className="shelves-layout">
         <section className={cx('shelves-stage', wall && 'is-hidden-mobile')} ref={stage} aria-label={t('Estantería {name}', { name: shelf.name })}>
+          <div className={cx('shelves-scroll', wide > 0 && 'is-wide')} style={wide ? ({ '--shelf-min': `${wide}px` } as CSSProperties) : undefined}>
           <ShelfSvg
             view={active!}
             gameById={gameById}
@@ -156,6 +187,7 @@ export function ShelvesPage() {
             }}
             openCell={opened && opened.shelfId === shelf.id ? opened : null}
           />
+          </div>
           <div className="shelves-floor" />
           <p className="shelves-hint">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.8 1.8 0 0 1 3.6 0V11" /><path d="M12.6 10V8.6a1.8 1.8 0 0 1 3.6 0V11" /><path d="M16.2 10.4a1.8 1.8 0 0 1 3.6 0V15a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-4.8-2.4L4.6 15.4a1.8 1.8 0 0 1 2.8-2.2L9 15" /></svg>

@@ -128,6 +128,7 @@ export function LibraryPage() {
               shown.sort === 'stale' ? lastPlayedShort(game)
               : shown.sort === 'rating' && rating !== null ? t('nota {rating}', { rating: rating.toLocaleString(locale, { maximumFractionDigits: 1 }) })
               : shown.sort === 'plays' ? tn(game.playCount, '{n} partida', '{n} partidas')
+              : shown.sort === 'price' ? (game.priceEur === null ? t('Sin precio') : euros(game.priceEur))
               : [playersText(game), total !== null && `${total}′`].filter(Boolean).join(' · ');
             return (
               <li key={game.id}>

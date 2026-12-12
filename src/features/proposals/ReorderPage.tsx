@@ -86,6 +86,8 @@ export function ReorderPage() {
       set({ ...proposal, ...res.proposal });
       playSound(res.proposal.status === 'applied' ? 'match' : 'take');
       setSelected(nextAfter(s.key));
+      // Como al elegir un hueco de la lista: el paso siguiente, a la vista.
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }, t('{place} hecho', { place: where(s) }));
 
   const finished = pending.length === 0;

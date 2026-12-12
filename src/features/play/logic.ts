@@ -222,9 +222,6 @@ export function namesList(names: string[]): string {
   return t('{list} y {last}', { list: names.slice(0, -1).join(', '), last: names[names.length - 1]! });
 }
 
-export const todayLocal = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
 /** Etiquetas de un juego separadas: las generales y las personales de una persona. */
 export function gameTags(game: Game, tags: Map<string, Tag>, personId?: string) {
   const general: Tag[] = [];

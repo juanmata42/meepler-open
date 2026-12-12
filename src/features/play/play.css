@@ -179,8 +179,6 @@
 .play-rating-bar { height: 10px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
 .play-rating-bar i { display: block; height: 100%; border-radius: inherit; }
 .play-logged { padding: 12px 16px; border: var(--line); border-radius: var(--radius); background: var(--ok-bg); text-align: center; }
-.play-log-times { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--bg-soft); border-radius: var(--radius-sm); }
-.play-notes { min-height: 64px; resize: vertical; }
 
 /* ---------- Deslizar ---------- */
 .play-swipe { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 460px; margin: 0 auto; }
@@ -210,7 +208,15 @@
 .play-swipe-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
 .play-mine { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 999px; color: #fff; font-size: 12.5px; font-weight: 800; }
 .play-mine-tag { background: var(--grape); }
-.play-stale { padding: 9px 14px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 700; font-size: 13px; }
+/* Tableta y ordenador: la tarjeta crece, sin pasar de un tamaño cómodo de leer. */
+@media (min-width: 700px) {
+  .play-swipe { max-width: 600px; }
+  .play-deck { min-height: 520px; }
+  .play-face-swipe { min-height: 200px; }
+  .play-face-swipe h2 { font-size: 42px; }
+  .play-swipe-body { gap: 14px; padding: 18px 22px 22px; }
+  .play-reasons-sm { font-size: 14px; }
+}
 .play-stamp {
   position: absolute; z-index: 2; top: 26px; padding: 4px 14px; border: 3px solid var(--ink); border-radius: 12px;
   font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: 0.02em; box-shadow: var(--shadow-sm); pointer-events: none;

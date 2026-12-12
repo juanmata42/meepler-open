@@ -30,11 +30,13 @@ export function PlayPage() {
   }, 4000);
 
   const games = activeGames(data.games);
+  // Lo que se puede proponer: sin libros ni expansiones (la Ludoteca cuenta todo).
+  const playable = games.filter((g) => !g.isExpansion).length;
   const together = data.people.length > 1 ? namesList(data.people.slice(0, 4).map((p) => p.name)) : me.name;
 
   return (
     <>
-      <PageHeader title={t('¿A qué jugamos?')} subtitle={tn(games.length, '{n} juego en vuestra ludoteca', '{n} juegos en vuestra ludoteca')} />
+      <PageHeader title={t('¿A qué jugamos?')} subtitle={tn(playable, '{n} juego para proponer (sin contar libros ni expansiones)', '{n} juegos para proponer (sin contar libros ni expansiones)')} />
       <OfflineBanner failing={failing} text={t('Sin conexión. «Por lo que me apetece» funciona igual con lo que hay en el móvil.')} />
       {open && <OpenSession session={open} meId={me.id} deckIds={open.deck.map((c) => c.gameId).filter((g) => gameById.has(g))} />}
       {!games.length ? (
