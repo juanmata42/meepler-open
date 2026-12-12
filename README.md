@@ -32,6 +32,12 @@ or in your own cloud account. The authors have no server, no accounts and no acc
 Your assistant will ask permission before running things on your computer: read what it says before accepting.
 What it reads to help you, such as your photos, is processed by that AI provider under its terms.
 
+## Make it yours
+
+**Please do.** Give it your own name and logo, change the colours, redesign it, ask for new features. No code
+needed: tell your AI what you want ("call it Our Game Cave and use this picture as the logo") and it makes
+the change. The one thing that stays is the small credit to the authors.
+
 ## Where your data can live
 
 | | On your computer | In your own Cloudflare account |

@@ -5,6 +5,7 @@
 // así que t() también vale en constantes de módulo. Cambiar de idioma recarga la página.
 /// <reference lib="dom" />
 /// <reference types="vite/client" />
+import { BRAND } from '../../shared/brand';
 import { LANGS } from './langs';
 import { toPiqad } from './scripts/piqad';
 import { toTengwar } from './scripts/tengwar';
@@ -66,7 +67,8 @@ export function t(key: string, vars?: Vars): string {
     .split(/(\{\w+\})/)
     .map((part) => {
       const name = /^\{(\w+)\}$/.exec(part)?.[1];
-      if (name === undefined) return convert(part);
+      // El nombre de la app es el de shared/brand.ts.
+      if (name === undefined) return convert(part).replaceAll('Meepler', BRAND.name);
       return vars && name in vars ? String(vars[name]) : part;
     })
     .join('');

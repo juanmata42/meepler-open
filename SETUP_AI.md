@@ -34,7 +34,9 @@ Attribution rule: see [AGENTS.md](AGENTS.md).
 5. Do you want an access code for the household? (recommended; offer to invent one)
 6. What are your shelves? For each: IKEA Kallax (how many columns and rows) or another piece (width and
    height of each space and depth, in cm), and which room and wall. Photos are fine.
-7. Do you already have a list of your games (spreadsheet, BoardGameGeek collection, notes)? Or photos?
+7. Do you want it to be yours? Your own name for the app, your own logo (any picture you have the right
+   to use), your favourite colours. All optional, and changeable at any time.
+8. Do you already have a list of your games (spreadsheet, BoardGameGeek collection, notes)? Or photos?
 
 ## 2. Install (both options)
 
@@ -105,6 +107,19 @@ Ask for a straight, well-lit photo of each shelf space with the spines readable,
 not enough, and ask where they saved them (send them to the computer however is easiest for them). Then you:
 read the titles, list the doubtful ones and ask, look up players, times, age, complexity, box size and cover,
 say which values are estimates, import, and place each game where the photo shows it. Keep photos out of git.
+
+## Make it yours (no code for the user)
+
+Encourage it. The user says or shows what they want; you make the change, build, show them a screenshot and
+adjust until they like it.
+
+- Name and logo: `shared/brand.ts` (put the picture in `public/brand/`, then `npm run icons`).
+- Colours, fonts, shapes: `src/styles/theme.css` and the `.css` files.
+- New features or a different design: build them, keeping `npm test` passing.
+- Keep the small "Meepler · created by ..." footer and the repository credits.
+
+Then restart or redeploy. On phones the new icon may need the app to be reinstalled. Commit their changes
+locally so that later updates from this repository can be merged without losing them.
 
 ## 6. Finish
 

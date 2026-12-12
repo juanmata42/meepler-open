@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { BRAND } from './shared/brand';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // Condición de la licencia: sin los créditos no hay build (ver LICENSE).
@@ -18,12 +19,13 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    { name: 'brand-title', transformIndexHtml: (html) => html.replace('<title>Meepler</title>', () => `<title>${BRAND.name.replaceAll('<', '&lt;')}</title>`) },
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', ...(BRAND.logo ? [BRAND.logo] : [])],
       manifest: {
-        name: 'Meepler',
-        short_name: 'Meepler',
+        name: BRAND.name,
+        short_name: BRAND.name,
         description: 'Vuestra ludoteca de juegos de mesa',
         lang: 'es',
         start_url: '/',
@@ -35,6 +37,8 @@ export default defineConfig({
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Pulsación larga en el icono de la app: directo a elegir a qué jugar.
+        shortcuts: [{ name: 'Jugar', short_name: 'Jugar', description: '¿A qué jugamos?', url: '/jugar', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] }],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,ttf}'],
