@@ -196,7 +196,7 @@ const players = (g: Game) =>
       : t('Jugadores ?');
 
 function Ficha({ game, cell, onBack, onMove, onLog }: { game: Game; cell: CellView | undefined; onBack: () => void; onMove: () => void; onLog: () => void }) {
-  const { data, me } = useStore();
+  const { data, me, limited } = useStore();
   const tags = data.tags.filter((tag) => game.tagIds.includes(tag.id) && (tag.personId === null || tag.personId === me.id));
   const order = { genre: 0, theme: 1, mood: 2, mechanic: 3, custom: 4 };
   tags.sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name, locale));
@@ -230,7 +230,7 @@ function Ficha({ game, cell, onBack, onMove, onLog }: { game: Game; cell: CellVi
           {players(game)}
         </span>
       </div>
-      <div className="shelves-notes">
+      {!limited && <div className="shelves-notes">
         <div className="shelves-notes-head"><span>{t('Notas')}</span><span>{lead}</span></div>
         {ratings.map(({ person, rating }) => (
           <div key={person.id} className="shelves-note">
@@ -240,27 +240,27 @@ function Ficha({ game, cell, onBack, onMove, onLog }: { game: Game; cell: CellVi
             <strong>{rating === null ? '–' : fmt(rating)}</strong>
           </div>
         ))}
-      </div>
-      <div className={`shelves-days${kind === 'never' ? ' is-new' : ''}`}>
+      </div>}
+      {!limited && <div className={`shelves-days${kind === 'never' ? ' is-new' : ''}`}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
         {kind === 'never' ? t('Aún sin estrenar')
           : kind === 'last_year' ? t('Jugado este último año')
           : kind === 'long_ago' ? t('No jugáis desde hace más de un año')
           : days === 0 ? t('Jugado hoy') : days === 1 ? t('Jugado ayer') : t('No jugáis desde hace {days} días', { days: String(days) })}
-      </div>
+      </div>}
       <div className="shelves-ficha-links">
         <Link to={`/ludoteca/${encodeURIComponent(game.id)}`} className="shelves-link">{t('Ver ficha completa')}</Link>
-        <button type="button" className="shelves-link" onClick={onMove}>{t('Mover a otro hueco')}</button>
+        {!limited && <button type="button" className="shelves-link" onClick={onMove}>{t('Mover a otro hueco')}</button>}
       </div>
       <div className="shelves-ficha-actions">
         <Button variant="line" onClick={onBack} className="shelves-back">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V6" /><path d="M6 12l6 7 6-7" /></svg>
           {t('Devolver a su hueco')}
         </Button>
-        <Button onClick={onLog}>
+        {!limited && <Button onClick={onLog}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           {t('Apuntar partida')}
-        </Button>
+        </Button>}
       </div>
     </div>
   );

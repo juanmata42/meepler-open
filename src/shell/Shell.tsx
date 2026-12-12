@@ -1,6 +1,9 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
-import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { matchPath, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { TourProvider } from '../features/tour/Tour';
+import { useStore } from '../lib/store';
+import { Button } from '../ui';
 import { Logo } from '../ui';
 import { ToastProvider } from '../ui/Toast';
 import { t } from '../i18n';
@@ -13,13 +16,21 @@ const NAV = [
   { to: '/ajustes', label: t('Ajustes'), icon: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2.2" /><circle cx="8" cy="17" r="2.2" /></> },
 ];
 
+/** Lo único que ve un invitado: mirar la ludoteca y las estanterías y votar. El servidor lo limita igual. */
+const GUEST_NAV = new Set(['/', '/jugar', '/ludoteca']);
+const GUEST_ROUTES = ['/', '/jugar', '/jugar/juntos/:id', '/ludoteca', '/ludoteca/:id'];
+
 export function Shell() {
+  const { limited, me, leaveGuest } = useStore();
+  const { pathname } = useLocation();
+  const allowed = !limited || GUEST_ROUTES.some((path) => matchPath(path, pathname)) && pathname !== '/ludoteca/revisar' && pathname !== '/ludoteca/dinero';
   return (
     <ToastProvider>
+      <TourProvider>
       <div className="shell">
-        <nav className="nav" aria-label={t('Principal')}>
+        <nav className="nav" aria-label={t('Principal')} data-tour="nav">
           <div className="nav-logo"><Logo /></div>
-          {NAV.map((item) => (
+          {NAV.filter((item) => !limited || GUEST_NAV.has(item.to)).map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === '/'} className="nav-item">
               <span className="nav-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -31,10 +42,17 @@ export function Shell() {
           ))}
         </nav>
         <main className="page">
-          <Outlet />
+          {limited && (
+            <div className="guest-bar" role="status">
+              <span>{t('{name}, estás como invitado: puedes mirar y votar.', { name: me.name })}</span>
+              <Button size="sm" variant="line" onClick={leaveGuest}>{t('Salir')}</Button>
+            </div>
+          )}
+          {allowed ? <Outlet /> : <Navigate to="/" replace />}
         </main>
         <ScrollRestoration />
       </div>
+      </TourProvider>
     </ToastProvider>
   );
 }

@@ -28,7 +28,7 @@ interface Props {
 const THRESHOLD = 110;
 
 export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard({ game, card, person, available, onVote }, ref) {
-  const { data } = useStore();
+  const { data, limited } = useStore();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-260, 260], [-16, 16]);
   const yes = useTransform(x, [24, THRESHOLD], [0, 1]);
@@ -55,7 +55,8 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard({
   const { general, mine } = gameTags(game, tags, person.id);
   const myRating = game.ratings.find((r) => r.personId === person.id)?.rating;
   const meta = [playersText(game), complexityText(game.complexity), game.cooperative ? t('Cooperativo') : null].filter(Boolean) as string[];
-  const stale = staleText(game);
+  // A un invitado no se le cuenta cuándo jugasteis.
+  const stale = limited ? null : staleText(game);
   // Razones sin las que hablan de otras personas: los votos y gustos de los demás no se enseñan.
   const others = data.people.filter((p) => p.id !== person.id).map((p) => p.name);
   const reasons = card.reasons

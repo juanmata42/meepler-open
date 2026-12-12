@@ -16,10 +16,13 @@ import { locale, t, tn } from '../../i18n';
 
 // Los filtros se conservan al ir a una ficha y volver.
 let remembered: Filters = NO_FILTERS;
+/** Órdenes que enseñan lo privado (partidas, notas y precios): no para invitados. */
+const PRIVATE_SORTS = new Set<SortKey>(['stale', 'rating', 'plays', 'price']);
 
 export function LibraryPage() {
-  const { data } = useStore();
-  const [filters, setState] = useState(remembered);
+  const { data, limited } = useStore();
+  // Un invitado empieza sin los filtros de la casa.
+  const [filters, setState] = useState(limited ? NO_FILTERS : remembered);
   const [filtering, setFiltering] = useState(false);
   const [adding, setAdding] = useState(false);
   const set = (change: Partial<Filters>) => setState((f) => (remembered = { ...f, ...change }));
@@ -59,10 +62,10 @@ export function LibraryPage() {
       <PageHeader
         title={t('Ludoteca')}
         subtitle={games.length === owned ? tn(owned, '{n} juego', '{n} juegos') : tn(owned, '{shown} de {n} juego', '{shown} de {n} juegos', { shown: games.length })}
-        actions={<Button size="sm" variant="die" onClick={() => setAdding(true)}>{t('+ Añadir a mano')}</Button>}
+        actions={limited ? undefined : <Button size="sm" variant="die" onClick={() => setAdding(true)} data-tour="library-add">{t('+ Añadir a mano')}</Button>}
       />
-      {review.total > 0 && (
-        <Link to="/ludoteca/revisar" className={cx('library-review-cta', !review.pending && 'is-done')}>
+      {!limited && review.total > 0 && (
+        <Link to="/ludoteca/revisar" className={cx('library-review-cta', !review.pending && 'is-done')} data-tour="library-review">
           <span>
             <b>{t('Revisar catálogo')}</b>
             <small>
@@ -74,7 +77,7 @@ export function LibraryPage() {
           <span aria-hidden="true">→</span>
         </Link>
       )}
-      <Link to="/ludoteca/dinero" className="library-review-cta is-money">
+      {!limited && <Link to="/ludoteca/dinero" className="library-review-cta is-money" data-tour="library-money">
         <span>
           <b>{t('Lo invertido')}</b>
           <small>
@@ -84,7 +87,7 @@ export function LibraryPage() {
           </small>
         </span>
         <span aria-hidden="true">→</span>
-      </Link>
+      </Link>}
       <div className="library-toolbar">
         <input
           className="input"
@@ -98,7 +101,7 @@ export function LibraryPage() {
           {t('Filtros')}{count > 0 && ` (${count})`}
         </Button>
         <select className="input library-sort" aria-label={t('Ordenar por')} value={filters.sort} onChange={(e) => set({ sort: e.target.value as SortKey })}>
-          {SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          {SORTS.filter(([key]) => !limited || !PRIVATE_SORTS.has(key)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </div>
       {applied.length > 0 && (
@@ -111,7 +114,7 @@ export function LibraryPage() {
 
       {games.length === 0 ? (
         owned === 0 && !filters.archived ? (
-          <EmptyState title={t('Todavía no hay juegos')} action={<Button onClick={() => setAdding(true)}>{t('Añadir el primero')}</Button>} />
+          <EmptyState title={t('Todavía no hay juegos')} action={limited ? undefined : <Button onClick={() => setAdding(true)}>{t('Añadir el primero')}</Button>} />
         ) : (
           <EmptyState
             title={t('Ninguno encaja')}

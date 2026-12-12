@@ -3,7 +3,7 @@
 // ¡Coincidís!: la celebración del match con el juego, dónde está y apuntar partida.
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
-import type { Game, Session } from '../../../shared/types';
+import type { Game, Person, Session } from '../../../shared/types';
 import { useStore } from '../../lib/store';
 import { MEEPLE_PATH } from '../../ui/meeple';
 import { ChosenGame } from './Chosen';
@@ -29,8 +29,9 @@ function Meeple({ color, delay, flip }: { color: string; delay: number; flip?: b
 }
 
 export function MatchView({ session, game, celebrate }: { session: Session; game: Game; celebrate: boolean }) {
-  const { data } = useStore();
-  const people = data.people.filter((p) => session.participantIds.includes(p.id));
+  const { playerById } = useStore();
+  // También los invitados que han votado.
+  const people = session.participantIds.map((id) => playerById.get(id)).filter((p): p is Person => !!p);
   const yes = new Set(session.swipes.filter((s) => s.gameId === game.id && s.liked).map((s) => s.personId));
   const byVotes = people.length > 0 && people.every((p) => yes.has(p.id));
   const majority = !byVotes && people.filter((p) => yes.has(p.id)).length > people.length / 2;

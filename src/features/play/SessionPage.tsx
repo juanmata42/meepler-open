@@ -51,7 +51,7 @@ export function SessionRoute() {
 }
 
 function SessionPage({ id }: { id: string }) {
-  const { data, me, gameById } = useStore();
+  const { me, gameById, playerById, limited } = useStore();
   const toast = useToast();
   const [session, setSession] = useState<Session | null>(null);
   const [missing, setMissing] = useState(false);
@@ -136,8 +136,8 @@ function SessionPage({ id }: { id: string }) {
     [session?.swipes, pending],
   );
   const participants = useMemo(
-    () => (session ? session.participantIds.map((pid) => data.people.find((p) => p.id === pid)).filter((p): p is Person => !!p) : []),
-    [session, data.people],
+    () => (session ? session.participantIds.map((pid) => playerById.get(pid)).filter((p): p is Person => !!p) : []),
+    [session, playerById],
   );
 
   // Pasando el móvil: empieza quien menos ha votado.
@@ -183,7 +183,8 @@ function SessionPage({ id }: { id: string }) {
 
   const swiperId = device === 'shared' ? turn?.personId : me.id;
   const swiper = participants.find((p) => p.id === swiperId);
-  if (device === 'own' && !session.participantIds.includes(me.id)) return <JoinView session={session} people={participants} onJoined={receive} />;
+  // Un invitado se une aunque se esté pasando el móvil: así su voto cuenta.
+  if ((device === 'own' || limited) && !session.participantIds.includes(me.id)) return <JoinView session={session} people={participants} onJoined={receive} />;
   if (!swiper) return <div className="play-center"><Spinner /></div>;
 
   if (device === 'shared' && turn && !turn.ready) {
@@ -271,7 +272,7 @@ function SwipeView({
   onUndo?: () => void;
   onCancelled: (s: Session) => void;
 }) {
-  const { data, gameById } = useStore();
+  const { data, gameById, limited } = useStore();
   const card = useRef<SwipeCardHandle>(null);
   const [cancelling, setCancelling] = useState(false);
   const muted = useMuted();
@@ -311,9 +312,11 @@ function SwipeView({
         <button type="button" className="play-icon-btn" onClick={() => setMuted(!muted)} aria-label={muted ? t('Activar sonido') : t('Silenciar')} aria-pressed={!muted}>
           {muted ? <SoundOff /> : <SoundOn />}
         </button>
-        <button type="button" className="play-icon-btn" onClick={() => setCancelling(true)} aria-label={t('Cancelar la sesión')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
+        {!limited && (
+          <button type="button" className="play-icon-btn" onClick={() => setCancelling(true)} aria-label={t('Cancelar la sesión')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        )}
       </header>
       <div className="play-swipe-chips">
         {chips.map((c) => <Chip key={c}>{c}</Chip>)}
@@ -518,14 +521,14 @@ function CancelledView() {
 }
 
 function ExhaustedView({ session, deckIds, onChange }: { session: Session; deckIds: string[]; onChange: (s: Session) => void }) {
-  const { data, gameById } = useStore();
+  const { gameById, playerById, limited } = useStore();
   const navigate = useNavigate();
   const toast = useToast();
   const [rolling, setRolling] = useState<Game | null>(null);
   const [busy, setBusy] = useState(false);
   const [noMore, setNoMore] = useState(false);
   const near = nearMatches(session.participantIds, deckIds, session.swipes).slice(0, 5);
-  const names = new Map(data.people.map((p) => [p.id, p]));
+  const names = playerById;
 
   const choose = async (gameId: string) => {
     setBusy(true);
@@ -595,7 +598,7 @@ function ExhaustedView({ session, deckIds, onChange }: { session: Session; deckI
                       <strong>{game.name}</strong>
                       <span className="muted">{t('Sí: {names}', { names: namesList(n.yes.map((p) => names.get(p)?.name ?? '?')) })}</span>
                     </div>
-                    <Button size="sm" variant="line" disabled={busy} onClick={() => void choose(n.gameId)}>{t('Este')}</Button>
+                    {!limited && <Button size="sm" variant="line" disabled={busy} onClick={() => void choose(n.gameId)}>{t('Este')}</Button>}
                   </div>
                 );
               })}
@@ -603,7 +606,7 @@ function ExhaustedView({ session, deckIds, onChange }: { session: Session; deckI
           ) : (
             <EmptyState title={t('Nadie ha dicho que sí a nada')} text={t('Puede que hoy no sea noche de estos juegos. Probad otra ronda o cambiad las preguntas.')} />
           )}
-          <div className="play-exhausted-actions">
+          {limited ? <p className="play-note">{t('Los de casa deciden ahora: el dado, otra ronda o uno de los que casi.')}</p> : <div className="play-exhausted-actions">
             <Button variant="die" size="lg" block disabled={busy || !deckIds.length} onClick={dice}>{t('Que decida el dado')}</Button>
             {noMore ? (
               <p className="play-note">{t('No quedan más juegos con estas preguntas. Cambiadlas para ver otros.')}</p>
@@ -611,7 +614,7 @@ function ExhaustedView({ session, deckIds, onChange }: { session: Session; deckI
               <Button size="lg" block disabled={busy} onClick={() => void again()}>{t('Otra ronda con otros juegos')}</Button>
             )}
             <Link to="/jugar/juntos" className="play-linkbtn btn btn-line btn-md btn-block">{t('Cambiar las preguntas')}</Link>
-          </div>
+          </div>}
         </>
       )}
     </>

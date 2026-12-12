@@ -53,20 +53,25 @@ async function mustBeGuest(db: D1Database, id: string) {
   return row ?? fail(404, `No existe: guests/${id}`);
 }
 
+/** El invitado con ese nombre (sin distinguir mayúsculas) o uno nuevo. created: si se ha creado ahora. */
+export async function guestNamed(db: D1Database, name: string, color?: string) {
+  const same = await db.prepare('SELECT * FROM people WHERE guest = 1 AND name = ? COLLATE NOCASE').bind(name).first<Row>();
+  if (same) return { person: toPerson(same), created: false };
+  const count = (await getGuests(db)).length;
+  const row = { id: newId(), name, color: color ?? GUEST_COLORS[count % GUEST_COLORS.length]!, guest: 1 };
+  await run(db, insertMany(db, 'people', [row]));
+  return { person: toPerson(row), created: true };
+}
+
 /** Invitados: juegan y salen en las estadísticas, pero no usan la app. */
 export const guests = new Hono<AppEnv>()
   .get('/', async (c) => c.json(await getGuests(c.env.DB)))
   // Si ya hay uno con ese nombre, se reutiliza.
   .post('/', async (c) => {
-    const db = c.env.DB;
     const { name, color } = personBody(await readBody(c), 'body');
     if (!name) fail(400, 'name: obligatorio');
-    const same = await db.prepare('SELECT * FROM people WHERE guest = 1 AND name = ? COLLATE NOCASE').bind(name).first<Row>();
-    if (same) return c.json(toPerson(same));
-    const count = (await getGuests(db)).length;
-    const row = { id: newId(), name, color: color ?? GUEST_COLORS[count % GUEST_COLORS.length]!, guest: 1 };
-    await run(db, insertMany(db, 'people', [row]));
-    return c.json(toPerson(row), 201);
+    const { person, created } = await guestNamed(c.env.DB, name, color);
+    return c.json(person, created ? 201 : 200);
   })
   .on(['PUT', 'PATCH'], '/:id', async (c) => {
     const id = c.req.param('id')!;

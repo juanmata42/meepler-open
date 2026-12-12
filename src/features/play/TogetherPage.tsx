@@ -19,7 +19,7 @@ import { emph } from '../../ui/emph';
 const DEVICE_KEY = 'meepler.play.device';
 
 export function TogetherPage() {
-  const { data, me } = useStore();
+  const { data, me, playerById } = useStore();
   const navigate = useNavigate();
   const toast = useToast();
   const now = useNow();
@@ -71,7 +71,7 @@ export function TogetherPage() {
       <OfflineBanner text={t('Sin conexión: para decidir juntos hace falta red.')} />
       {open && (
         <div className="play-open-warn">
-          <span>{emph(t('*Ya hay una sesión abierta* ({names}). Si empezáis otra, esa se cancela.', { names: namesList(data.people.filter((p) => open.participantIds.includes(p.id)).map((p) => p.name)) }))}</span>
+          <span>{emph(t('*Ya hay una sesión abierta* ({names}). Si empezáis otra, esa se cancela.', { names: namesList(open.participantIds.map((id) => playerById.get(id)?.name ?? '?')) }))}</span>
           <Link to={`/jugar/juntos/${open.id}`} className="play-linkbtn btn btn-sm btn-line">{t('Ir a ella')}</Link>
         </div>
       )}

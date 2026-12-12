@@ -6,6 +6,7 @@ import type {
   ImportGamesResponse, OpenSessionResponse, Person, PersonInput, Placement, PlacementsRequest, Play, PlayInput,
   RecommenderWeights, RenameWallRequest, Session, Shelf, ShelfInput, SwipeRequest, WallLayoutRequest, Tag, TagInput, UpdateSessionRequest,
 } from '../../shared/types';
+import type { GuestEnterRequest, GuestEnterResponse, InviteResponse } from '../../shared/types';
 import type { JoinSessionRequest, PickRequest, SuggestRequest, SuggestResponse } from '../../shared/types';
 import type {
   Proposal, ProposalApplyResponse, ProposalInput, ProposalReviewInput, ProposalSummary,
@@ -27,6 +28,25 @@ const CODE_KEY = 'meepler.accessCode';
 export const getAccessCode = () => localStorage.getItem(CODE_KEY) ?? '';
 export const setAccessCode = (code: string) => localStorage.setItem(CODE_KEY, code);
 
+/** Invitado en su propio móvil (entró con un enlace de invitación). Con esto no se manda el código de casa. */
+export interface GuestPass {
+  token: string;
+  personId: string;
+  expiresAt: string;
+  /** La invitación, para cambiar de nombre si se pasa el móvil a otro invitado. */
+  invite: string;
+}
+const GUEST_KEY = 'meepler.guestPass';
+export function getGuestPass(): GuestPass | null {
+  try {
+    return JSON.parse(localStorage.getItem(GUEST_KEY) ?? 'null') as GuestPass | null;
+  } catch {
+    return null;
+  }
+}
+export const setGuestPass = (pass: GuestPass | null) =>
+  pass ? localStorage.setItem(GUEST_KEY, JSON.stringify(pass)) : localStorage.removeItem(GUEST_KEY);
+
 const unauthorized = new Set<() => void>();
 /** Avisa cuando cualquier petición devuelve 401. */
 export function onUnauthorized(listener: () => void) {
@@ -34,11 +54,14 @@ export function onUnauthorized(listener: () => void) {
   return () => void unauthorized.delete(listener);
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = {};
+async function request<T>(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<T> {
+  const headers: Record<string, string> = { ...extra };
   const code = getAccessCode();
+  // Para entrar con una invitación basta la invitación.
+  const pass = extra?.['x-guest-invite'] ? null : getGuestPass();
   // Las cabeceras no admiten caracteres fuera de ASCII.
-  if (code) headers['x-access-code'] = code.replace(/[^\x20-\x7e]/g, '');
+  if (pass) headers['x-guest-token'] = pass.token;
+  else if (code) headers['x-access-code'] = code.replace(/[^\x20-\x7e]/g, '');
   if (body !== undefined) headers['content-type'] = 'application/json';
 
   let res: Response;
@@ -73,6 +96,11 @@ const removable = (base: string) => (key: string) => del(`${base}/${id(key)}`);
 
 export const api = {
   bootstrap: () => get<Bootstrap>('/bootstrap'),
+  /** Invitación de 12 horas (solo la casa). */
+  invite: () => post<InviteResponse>('/invites', {}),
+  /** Entrar como invitado con la invitación del enlace. */
+  enterAsGuest: (invite: string, name: string) =>
+    request<GuestEnterResponse>('POST', '/guest/enter', { name } satisfies GuestEnterRequest, { 'x-guest-invite': invite }),
   export: () => get<ExportData>('/export'),
   settings: {
     get: () => get<RecommenderWeights>('/settings'),

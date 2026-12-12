@@ -6,6 +6,7 @@ import { DEFAULT_WEIGHTS } from '../shared/recommend';
 import type { Bootstrap, ExportData, RecommenderWeights } from '../shared/types';
 import { all, getDecor, getGames, getGuests, getPeople, getShelves, getTags, getWeights, nowIso } from './db';
 import { readBody, type AppEnv } from './env';
+import { guestBootstrap, guestEntry, guestMayCall, invites, verifyToken } from './guest';
 import { guests, people, placements, tags } from './routes/catalog';
 import { games, importGames } from './routes/games';
 import { plays } from './routes/plays';
@@ -28,9 +29,25 @@ async function sameText(a: string, b: string): Promise<boolean> {
   return x.reduce((diff, byte, i) => diff | (byte ^ y[i]!), 0) === 0;
 }
 
+// La casa entra con el código (x-access-code). Un invitado, con su token (x-guest-token) y solo a las
+// rutas de GUEST_ROUTES; para conseguir el token, con la invitación (x-guest-invite) en /guest/enter.
 app.use('*', async (c, next) => {
+  c.set('guest', null);
   const code = c.env.ACCESS_CODE;
-  if (code && !(await sameText(c.req.header('x-access-code') ?? '', code))) fail(401, 'Código de acceso incorrecto');
+  const guestToken = c.req.header('x-guest-token');
+  const invite = c.req.header('x-guest-invite');
+  const host = code ? await sameText(c.req.header('x-access-code') ?? '', code) : guestToken === undefined && invite === undefined;
+  if (!host) {
+    if (guestToken !== undefined) {
+      const claim = await verifyToken(c.env, guestToken, 'guest');
+      if (!claim) fail(401, 'La invitación ha caducado o no es válida');
+      if (!guestMayCall(c.req.method, c.req.path)) fail(403, 'Los invitados solo pueden mirar y votar');
+      c.set('guest', { personId: claim.pid!, expiresAt: claim.exp });
+    } else if (invite === undefined || c.req.method !== 'POST' || c.req.path !== '/api/guest/enter') {
+      // Con invitación solo se puede pedir el token; la ruta la comprueba.
+      fail(401, 'Código de acceso incorrecto');
+    }
+  }
   await next();
   c.header('cache-control', 'no-store');
 });
@@ -43,6 +60,8 @@ app.onError((err, c) => {
 
 app.get('/bootstrap', async (c) => {
   const db = c.env.DB;
+  const guest = c.get('guest');
+  if (guest) return c.json<Bootstrap>(await guestBootstrap(db, guest.personId));
   const [peopleList, guestList, gameList, tagList, shelfList, decorList, settings] = await Promise.all([
     getPeople(db), getGuests(db), getGames(db), getTags(db), getShelves(db), getDecor(db), getWeights(db),
   ]);
@@ -86,6 +105,8 @@ app.route('/placements', placements);
 app.route('/plays', plays);
 app.route('/sessions', sessions);
 app.route('/proposals', proposals);
+app.route('/invites', invites);
+app.route('/guest', guestEntry);
 
 app.all('*', () => fail(404, 'Ruta no encontrada'));
 

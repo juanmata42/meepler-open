@@ -57,15 +57,17 @@ function Block({ title, onEdit, children }: { title: string; onEdit?: () => void
 }
 
 function GameSheet({ game }: { game: Game }) {
-  const { data } = useStore();
+  const { data, limited } = useStore();
   const navigate = useNavigate();
   const { run, busy } = useAction();
-  const { plays, reload } = usePlays(game.id);
+  // Un invitado no ve partidas, precios, notas ni valoraciones, ni edita nada.
+  const { plays, reload } = usePlays(game.id, !limited);
   const [editing, setEditing] = useState<Section | 'tags' | null>(null);
+  const edit = (section: Section | 'tags') => (limited ? undefined : () => setEditing(section));
   const [play, setPlay] = useState<PlayTarget | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const tags = data.tags.filter((tag) => game.tagIds.includes(tag.id));
+  const tags = data.tags.filter((tag) => game.tagIds.includes(tag.id) && (!limited || tag.personId === null));
   const shelf = data.shelves.find((s) => s.id === game.placement?.shelfId);
   const players = playersText(game);
   const base = data.games.find((g) => g.id === game.baseGameId);
@@ -125,11 +127,11 @@ function GameSheet({ game }: { game: Game }) {
               {game.archived && <Chip color="var(--warn-bg)">{t('Archivado')}</Chip>}
             </div>
           </div>
-          {(game.kind !== 'book' || game.playCount > 0) && <p className="library-since">{lastPlayedText(game)}</p>}
+          {!limited && (game.kind !== 'book' || game.playCount > 0) && <p className="library-since">{lastPlayedText(game)}</p>}
           {game.kind === 'book' && (
             <p className="muted">{t('Es un libro: ocupa su sitio en la estantería y se busca como un juego, pero no se propone para jugar. Si es un manual de rol, podéis apuntar las partidas.')}</p>
           )}
-          {!game.isExpansion && game.kind !== 'book' && (
+          {!limited && !game.isExpansion && game.kind !== 'book' && (
             <Card className="library-played">
               <h2>{t('¿Lo habéis jugado?')}</h2>
               <Choice
@@ -149,33 +151,34 @@ function GameSheet({ game }: { game: Game }) {
               </p>
             </Card>
           )}
-          <Button size="lg" block onClick={() => setPlay({ gameId: game.id })}>{t('+ Apuntar partida')}</Button>
+          {!limited && <Button size="lg" block onClick={() => setPlay({ gameId: game.id })}>{t('+ Apuntar partida')}</Button>}
 
           {game.contents && (
-            <Block title={t('Qué hay dentro')} onEdit={() => setEditing('box')}>
+            <Block title={t('Qué hay dentro')} onEdit={edit('box')}>
               <p className="library-lines">{game.contents}</p>
             </Block>
           )}
           {game.isExpansion && (
-            <Block title={t('Juego base')} onEdit={() => setEditing('basic')}>
+            <Block title={t('Juego base')} onEdit={edit('basic')}>
               {base ? links([base]) : <p className="muted">{t('No está en la ludoteca.')}</p>}
             </Block>
           )}
           {expansions.length > 0 && <Block title={t('Expansiones ({n})', { n: expansions.length })}>{links(expansions)}</Block>}
           {game.family && (
-            <Block title={t('Saga {name}', { name: game.family })} onEdit={() => setEditing('basic')}>
+            <Block title={t('Saga {name}', { name: game.family })} onEdit={edit('basic')}>
               {saga.length ? links(saga) : <p className="muted">{t('De momento, solo este.')}</p>}
             </Block>
           )}
-          <Block title={t('Tiempos')} onEdit={() => setEditing('times')}>
+          <Block title={t('Tiempos')} onEdit={edit('times')}>
             <TimeBar times={game} />
           </Block>
-          <Block title={t('Datos')} onEdit={() => setEditing('basic')}>
+          <Block title={t('Datos')} onEdit={edit('basic')}>
             <p>
               {[players ?? t('Jugadores sin registrar'), game.cooperative ? t('cooperativo') : t('competitivo')].join(', ')}
             </p>
           </Block>
-          <Block title={t('Precio')} onEdit={() => setEditing('price')}>
+          {limited ? game.description && <Card><p>{game.description}</p></Card> : <>
+          <Block title={t('Precio')} onEdit={edit('price')}>
             {game.priceEur === null ? (
               <p className="muted">{t('Sin precio: no cuenta en «Lo invertido».')}</p>
             ) : (
@@ -185,14 +188,15 @@ function GameSheet({ game }: { game: Game }) {
               </p>
             )}
           </Block>
-          <Block title={t('Notas')} onEdit={() => setEditing('extra')}>
+          <Block title={t('Notas')} onEdit={edit('extra')}>
             {game.description && <p>{game.description}</p>}
             {game.notes ? <p>{game.notes}</p> : !game.description && <p className="muted">{t('Nada apuntado.')}</p>}
           </Block>
+          </>}
         </div>
 
         <div className="stack">
-          <Block title={t('Valoraciones')}>
+          {!limited && <Block title={t('Valoraciones')}>
             {data.people.map((person) => {
               const rating = game.ratings.find((r) => r.personId === person.id)?.rating ?? null;
               return (
@@ -220,9 +224,9 @@ function GameSheet({ game }: { game: Game }) {
                 </div>
               );
             })}
-          </Block>
+          </Block>}
 
-          <Block title={t('Etiquetas')} onEdit={() => setEditing('tags')}>
+          <Block title={t('Etiquetas')} onEdit={edit('tags')}>
             <div className="row">
               {tags.map((tag) => {
                 const owner = data.people.find((p) => p.id === tag.personId);
@@ -232,7 +236,7 @@ function GameSheet({ game }: { game: Game }) {
             </div>
           </Block>
 
-          <Block title={game.shape === 'box' ? t('Caja') : t('Medidas')} onEdit={() => setEditing('box')}>
+          <Block title={game.shape === 'box' ? t('Caja') : t('Medidas')} onEdit={edit('box')}>
             <p>
               {game.boxWCm === null && game.boxHCm === null && game.boxDCm === null
                 ? <span className="muted">{t('Sin medir.')}</span>
@@ -253,6 +257,7 @@ function GameSheet({ game }: { game: Game }) {
             </p>
           </Block>
 
+          {!limited && <>
           {plays && gameRecord(plays) && (
             <Block title={t('Cómo os va')}>
               <GameRecord plays={plays} />
@@ -279,6 +284,7 @@ function GameSheet({ game }: { game: Game }) {
             </Button>
             <Button variant="ghost" onClick={() => setDeleting(true)}>{t('Borrar juego')}</Button>
           </div>
+          </>}
         </div>
       </div>
 

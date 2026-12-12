@@ -11,6 +11,8 @@ import { Avatar, Button, Card, Chip, PageHeader, useToast } from '../../ui';
 import { localDay } from '../library/format';
 import { isInstalled, useInstall } from './install';
 import { People } from './People';
+import { InvitePanel } from './Invite';
+import { useStartTour } from '../tour/Tour';
 import { lang, LANGS, nativeScript, setLang, setNativeScript, t, usesNativeScript, type Lang } from '../../i18n';
 
 const MENU = [
@@ -70,6 +72,11 @@ export function SettingsPage() {
           <p className="muted">{t('Las traducciones no están revisadas. Si ves un fallo, abre un pull request.')}</p>
         </Card>
 
+        <Card className="stack" data-tour="settings-invite">
+          <h2>{t('Invitar')}</h2>
+          <InvitePanel />
+        </Card>
+
         <People />
 
         <Card className="settings-menu">
@@ -82,6 +89,7 @@ export function SettingsPage() {
         </Card>
 
         <Export />
+        <Tour />
         <Install />
       </div>
       <About />
@@ -118,6 +126,17 @@ function Export() {
       <h2>{t('Revisión con Claude')}</h2>
       <p className="muted">{t('Descarga todos vuestros datos en un fichero. Adjuntadlo en una conversación con Claude y pedidle sugerencias.')}</p>
       <Button variant="grape" disabled={busy} onClick={() => void download()}>{t('Exportar todo (JSON)')}</Button>
+    </Card>
+  );
+}
+
+function Tour() {
+  const start = useStartTour();
+  return (
+    <Card className="stack" data-tour="settings-tour">
+      <h2>{t('Visita guiada')}</h2>
+      <p className="muted">{t('Un repaso rápido de dónde está cada cosa. No cambia nada.')}</p>
+      <Button variant="line" onClick={start}>{t('Ver la visita guiada')}</Button>
     </Card>
   );
 }

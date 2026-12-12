@@ -5,12 +5,13 @@
 import { Hono } from 'hono';
 import { isDeckExhausted, isMatch } from '../../shared/match';
 import { recommend } from '../../shared/recommend';
-import type { DeckCard, OpenSessionResponse, SessionFilters, SuggestResponse } from '../../shared/types';
+import type { DeckCard, OpenSessionResponse, Session, SessionFilters, SuggestResponse } from '../../shared/types';
 import {
   all, getGames, getPeople, getSession, getTags, getWeights, insertMany, mustAllExist, mustExist, newId, nowIso, run,
   toSwipe,
 } from '../db';
 import { readBody, type AppEnv } from '../env';
+import { guestSession } from '../guest';
 import { bool, fail, int, list, num, object, str } from '../validate';
 
 /** Una sesión sin actividad durante este tiempo deja de ofrecerse para unirse. */
@@ -35,9 +36,14 @@ function participantsOf(ids: string[] | undefined): string[] {
   return unique;
 }
 
-/** Mazo ordenado para esas personas y filtros, con su historial de swipes y los pesos guardados. */
-async function buildDeck(db: D1Database, participantIds: string[], filters: SessionFilters, deckSize?: number): Promise<DeckCard[]> {
-  await mustAllExist(db, 'people', participantIds);
+/**
+ * Mazo ordenado para esas personas y filtros, con su historial de swipes y los pesos guardados.
+ * Los invitados ('players') solo entran al unirse: votan, pero no tienen notas ni etiquetas que sumen.
+ */
+async function buildDeck(
+  db: D1Database, participantIds: string[], filters: SessionFilters, deckSize?: number, who: 'people' | 'players' = 'people',
+): Promise<DeckCard[]> {
+  await mustAllExist(db, who, participantIds);
   const [people, games, tags, swipes, weights] = await Promise.all([
     getPeople(db), getGames(db), getTags(db), all(db, 'SELECT * FROM swipes'), getWeights(db),
   ]);
@@ -125,9 +131,18 @@ export const sessions = new Hono<AppEnv>()
     )
       .bind(new Date(Date.now() - OPEN_TTL_MS).toISOString())
       .first<{ id: string }>();
-    return c.json<OpenSessionResponse>({ session: row ? await getSession(c.env.DB, row.id) : null });
+    const session = row ? await getSession(c.env.DB, row.id) : null;
+    const guest = c.get('guest');
+    return c.json<OpenSessionResponse>({ session: session && guest ? guestSession(session, guest.personId) : session });
   })
-  .get('/:id', async (c) => c.json(await getSession(c.env.DB, c.req.param('id'))))
+  .get('/:id', async (c) => {
+    const session = await getSession(c.env.DB, c.req.param('id'));
+    const guest = c.get('guest');
+    if (!guest) return c.json(session);
+    // Un invitado solo ve la sesión abierta y las suyas.
+    if (session.status !== 'open' && !session.participantIds.includes(guest.personId)) fail(404, `No existe: sessions/${session.id}`);
+    return c.json(guestSession(session, guest.personId));
+  })
   .patch('/:id', async (c) => {
     const db = c.env.DB;
     const id = c.req.param('id');
@@ -151,30 +166,41 @@ export const sessions = new Hono<AppEnv>()
   .post('/:id/join', async (c) => {
     const db = c.env.DB;
     const id = c.req.param('id');
-    const body = object({ personId: str }, ['personId'])(await readBody(c), 'body');
+    const guest = c.get('guest');
+    const body = object({ personId: str }, guest ? [] : ['personId'])(await readBody(c) ?? {}, 'body');
+    // Un invitado se une siempre como él mismo.
+    const personId = guest ? guest.personId : body.personId!;
+    const reply = (s: Session) => c.json(guest ? guestSession(s, guest.personId) : s);
     const session = await getSession(db, id);
-    if (session.participantIds.includes(body.personId!)) return c.json(session);
+    if (session.participantIds.includes(personId)) return reply(session);
     if (session.status !== 'open') fail(409, 'La sesión ya está cerrada');
     if (session.participantIds.length >= MAX_PEOPLE) fail(409, `Ya sois ${MAX_PEOPLE}: no cabe nadie más`);
-    await mustAllExist(db, 'people', [body.personId!]);
+    // También un invitado: su voto cuenta para coincidir.
+    await mustAllExist(db, 'players', [personId]);
     // Hay una persona más en la mesa: se vuelve a barajar para todos (que no salgan juegos de 2
     // si ahora sois 3). Si con uno más no encaja nada, se queda el mazo que había.
-    const participantIds = [...session.participantIds, body.personId!];
-    const filters = { ...session.filters, players: (session.filters.players ?? session.participantIds.length) + 1 };
-    const deck = await buildDeck(db, participantIds, filters);
+    const participantIds = [...session.participantIds, personId];
+    const players = session.filters.players ?? session.participantIds.length;
+    // Un invitado puede estar ya contado entre los jugadores (los que "no votan" al empezar).
+    const filters = { ...session.filters, players: guest ? Math.max(players, participantIds.length) : players + 1 };
+    const deck = await buildDeck(db, participantIds, filters, undefined, 'players');
     const now = nowIso();
     await run(db, [
-      db.prepare('INSERT OR IGNORE INTO session_people (session_id, person_id) VALUES (?, ?)').bind(id, body.personId),
+      db.prepare('INSERT OR IGNORE INTO session_people (session_id, person_id) VALUES (?, ?)').bind(id, personId),
       deck.length
         ? db.prepare('UPDATE sessions SET filters = ?, deck = ?, updated_at = ? WHERE id = ?').bind(JSON.stringify(filters), JSON.stringify(deck), now, id)
         : db.prepare('UPDATE sessions SET updated_at = ? WHERE id = ?').bind(now, id),
     ]);
-    return c.json(await getSession(db, id));
+    return reply(await getSession(db, id));
   })
   .post('/:id/swipes', async (c) => {
     const db = c.env.DB;
     const id = c.req.param('id');
     const body = object({ personId: str, gameId: str, liked: bool }, ['personId', 'gameId', 'liked'])(await readBody(c), 'body');
+    const guest = c.get('guest');
+    // Un invitado solo vota por sí mismo.
+    if (guest && body.personId !== guest.personId) fail(403, 'Solo puedes votar por ti');
+    const reply = (s: Session) => c.json(guest ? guestSession(s, guest.personId) : s);
     const gameId = body.gameId!;
     const session = await getSession(db, id);
     const deckIds = session.deck.map((card) => card.gameId);
@@ -197,10 +223,10 @@ export const sessions = new Hono<AppEnv>()
     let next: 'matched' | 'exhausted';
     if (isMatch(after.participantIds, after.swipes, gameId)) next = 'matched';
     else if (isDeckExhausted(after.participantIds, await existingGames(db, deckIds), after.swipes)) next = 'exhausted';
-    else return c.json(after);
+    else return reply(after);
     // status = 'open': el primer match gana.
     await db.prepare("UPDATE sessions SET status = ?, chosen_game_id = ?, updated_at = ? WHERE id = ? AND status = 'open'")
       .bind(next, next === 'matched' ? gameId : null, now, id)
       .run();
-    return c.json(await getSession(db, id));
+    return reply(await getSession(db, id));
   });

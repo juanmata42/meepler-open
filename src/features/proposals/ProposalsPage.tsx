@@ -18,6 +18,7 @@ export function ProposalsPage() {
   return (
     <>
       <PageHeader title={t('Propuestas')} subtitle={t('Formas de ordenar las estanterías: miradlas, valoradlas y elegid')} back="/" />
+      <div data-tour="proposals">
       {!value ? (
         error ? <EmptyState title={t('No se pudieron cargar')} text={error} /> : <div className="proposals-loading"><Spinner /></div>
       ) : !value.length ? (
@@ -52,6 +53,7 @@ export function ProposalsPage() {
           ))}
         </ul>
       )}
+      </div>
     </>
   );
 }

@@ -361,7 +361,27 @@ export interface OpenSessionResponse {
   session: Session | null;
 }
 
-/** POST /sessions/:id/join. Añade a la persona a una sesión abierta (máximo 4). */
+/**
+ * POST /invites (solo la casa): invitación de 12 horas para el móvil de un amigo. El enlace es
+ * /invitado#<token>; el token está firmado por el servidor y no contiene el código de casa.
+ */
+export interface InviteResponse {
+  token: string;
+  expiresAt: string;
+}
+
+/** POST /guest/enter con la cabecera x-guest-invite: entra como invitado con ese nombre (se reutiliza). */
+export interface GuestEnterRequest {
+  name: string;
+}
+/** El token va en x-guest-token: mirar la ludoteca y las estanterías y votar en "Decidid juntos". */
+export interface GuestEnterResponse {
+  token: string;
+  person: Person;
+  expiresAt: string;
+}
+
+/** POST /sessions/:id/join. Añade a la persona (o al invitado) a una sesión abierta (máximo 4). */
 export interface JoinSessionRequest {
   personId: string;
 }

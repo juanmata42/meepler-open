@@ -29,12 +29,14 @@ export function JournalPage() {
     <>
       <PageHeader title={t('Partidas')} subtitle={plays ? tn(plays.length, '{n} apuntada', '{n} apuntadas') : undefined} />
       <Button size="lg" className="journal-log" onClick={() => setTarget({})}>{t('+ Apuntar partida')}</Button>
-      <Choice
-        label={t('Vista')}
-        value={tab}
-        onChange={setTab}
-        options={[['history', t('Historial')], ['dust', t('Cogiendo polvo')], ['stats', t('Estadísticas')]]}
-      />
+      <div data-tour="journal-views">
+        <Choice
+          label={t('Vista')}
+          value={tab}
+          onChange={setTab}
+          options={[['history', t('Historial')], ['dust', t('Cogiendo polvo')], ['stats', t('Estadísticas')]]}
+        />
+      </div>
 
       {tab === 'dust' ? (
         <Dust onPlay={(gameId) => setTarget({ gameId })} />

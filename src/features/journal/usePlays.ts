@@ -7,8 +7,8 @@ import { useStore } from '../../lib/store';
 import { useToast } from '../../ui';
 import { t } from '../../i18n';
 
-/** Las partidas no vienen en /bootstrap. Se vuelven a pedir al recargar los datos. */
-export function usePlays(gameId?: string) {
+/** Las partidas no vienen en /bootstrap. Se vuelven a pedir al recargar los datos. enabled false: no se piden (invitados). */
+export function usePlays(gameId?: string, enabled = true) {
   const { data } = useStore();
   const toast = useToast();
   const [plays, setPlays] = useState<Play[] | null>(null);
@@ -16,6 +16,8 @@ export function usePlays(gameId?: string) {
     () => api.plays.list(gameId).then(setPlays, () => toast(t('No se pudo cargar el historial'), 'error')),
     [gameId, toast],
   );
-  useEffect(() => void reload(), [reload, data]);
+  useEffect(() => {
+    if (enabled) void reload();
+  }, [reload, data, enabled]);
   return { plays, reload };
 }

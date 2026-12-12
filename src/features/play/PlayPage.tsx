@@ -5,10 +5,11 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { progress } from '../../../shared/match';
-import type { Session } from '../../../shared/types';
+import type { Person, Session } from '../../../shared/types';
 import { api } from '../../lib/api';
 import { useStore } from '../../lib/store';
-import { AvatarStack, EmptyState, MeepleIcon, PageHeader } from '../../ui';
+import { AvatarStack, EmptyState, MeepleIcon, PageHeader, Sheet } from '../../ui';
+import { InvitePanel } from '../settings/Invite';
 import { usePolling } from './hooks';
 import { activeGames, namesList } from './logic';
 import { OfflineBanner } from './parts';
@@ -16,8 +17,9 @@ import { t, tn } from '../../i18n';
 import { emph } from '../../ui/emph';
 
 export function PlayPage() {
-  const { data, me, gameById } = useStore();
+  const { data, me, gameById, limited } = useStore();
   const [open, setOpen] = useState<Session | null>(null);
+  const [inviting, setInviting] = useState(false);
   const [failing, setFailing] = useState(false);
   usePolling(async () => {
     try {
@@ -39,7 +41,9 @@ export function PlayPage() {
       <PageHeader title={t('¿A qué jugamos?')} subtitle={tn(playable, '{n} juego para proponer (sin contar libros ni expansiones)', '{n} juegos para proponer (sin contar libros ni expansiones)')} />
       <OfflineBanner failing={failing} text={t('Sin conexión. «Por lo que me apetece» funciona igual con lo que hay en el móvil.')} />
       {open && <OpenSession session={open} meId={me.id} deckIds={open.deck.map((c) => c.gameId).filter((g) => gameById.has(g))} />}
-      {!games.length ? (
+      {limited ? (
+        !open && <EmptyState title={t('Aún no hay ninguna sesión')} text={t('Cuando los de casa empiecen «Decidid juntos», aparecerá aquí para que votes con ellos.')} />
+      ) : !games.length ? (
         <EmptyState
           title={t('Aún no hay juegos')}
           text={t('Cuando añadáis vuestros juegos a la ludoteca, aquí os ayudaré a elegir a cuál jugar.')}
@@ -47,7 +51,7 @@ export function PlayPage() {
         />
       ) : (
         <div className="play-modes">
-          <Link to="/jugar/juntos" className="play-mode play-mode-together">
+          <Link to="/jugar/juntos" className="play-mode play-mode-together" data-tour="play-together">
             <span className="play-mode-tag">{t('Cooperativo')}</span>
             <h2>{emph(t('Decidid *juntos*'), 'em')}</h2>
             <p>{t('Unas preguntas y cada uno desliza en su móvil, a ciegas, hasta que coincidís. También pasando un solo móvil.')}</p>
@@ -74,7 +78,17 @@ export function PlayPage() {
           </Link>
         </div>
       )}
-      {games.length > 0 && (
+      {!limited && (
+        <button type="button" className="play-invite card" onClick={() => setInviting(true)} data-tour="play-invite">
+          <strong>{t('Invitar')}</strong>
+          <span className="muted">{t('Un QR para que vuestros amigos voten desde su móvil')}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
+      <Sheet open={inviting} onClose={() => setInviting(false)} title={t('Invitar')}>
+        <InvitePanel />
+      </Sheet>
+      {!limited && games.length > 0 && (
         <p className="play-foot muted">
           {t('Cada voto se guarda por persona y afina lo que os propongo después. Pensado para {together}.', { together })}
         </p>
@@ -84,8 +98,8 @@ export function PlayPage() {
 }
 
 function OpenSession({ session, meId, deckIds }: { session: Session; meId: string; deckIds: string[] }) {
-  const { data } = useStore();
-  const people = data.people.filter((p) => session.participantIds.includes(p.id));
+  const { playerById } = useStore();
+  const people = session.participantIds.map((id) => playerById.get(id)).filter((p): p is Person => !!p);
   const mine = session.participantIds.includes(meId);
   const done = progress(session.participantIds, deckIds, session.swipes)[meId] ?? 0;
   const full = session.participantIds.length >= 4;

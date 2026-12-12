@@ -7,7 +7,12 @@ export interface Env {
   /** Secreto opcional: si existe, toda la API exige la cabecera x-access-code. */
   ACCESS_CODE?: string;
 }
-export type AppEnv = { Bindings: Env };
+/** Quien entra con un token de invitado (server/guest.ts). null: la casa. */
+export interface GuestClaim {
+  personId: string;
+  expiresAt: number;
+}
+export type AppEnv = { Bindings: Env; Variables: { guest: GuestClaim | null } };
 
 /** undefined si no hay JSON válido; la validación responde 400. */
 export async function readBody(c: Context<AppEnv>): Promise<unknown> {

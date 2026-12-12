@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { cellLabel, frontRegions } from '../../../shared/arrange';
 import type { Game, StoredItem } from '../../../shared/types';
 import { cx } from '../../ui/cx';
+import { useStore } from '../../lib/store';
 import { ItemIcon, itemText } from './items';
 import { BLOCKED_LABEL, type CellView } from './model';
 
@@ -20,6 +21,7 @@ interface Props {
 
 export function FrontOverlay({ cell, gameById, onPick, onClose }: Props) {
   const f = cell.cap.front!;
+  const { limited } = useStore();
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     close.current?.focus();
@@ -63,7 +65,8 @@ export function FrontOverlay({ cell, gameById, onPick, onClose }: Props) {
       </ul>
     );
 
-  const contents = f.contents ?? [];
+  // Lo guardado en cajones y cajas no se enseña a los invitados.
+  const contents = limited ? [] : f.contents ?? [];
   const decor = cell.cap.decor.flatMap((z) => z.items);
 
   return (

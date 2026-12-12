@@ -23,7 +23,7 @@ import { loadRemembered, pickShelf, remember } from './remember';
 const MIN_PX_PER_CM = 3;
 
 export function ShelvesPage() {
-  const { data, gameById } = useStore();
+  const { data, gameById, limited } = useStore();
   const toast = useToast();
   const views = useShelfViews();
   const [saved, setSaved] = useState(loadRemembered);
@@ -86,7 +86,7 @@ export function ShelvesPage() {
         <EmptyState
           title={t('Aún no hay estanterías')}
           text={t('Añadid vuestras Kallax (o lo que tengáis) con sus medidas y aquí las veréis con todas las cajas.')}
-          action={<Link to="/ajustes/estanterias" className="btn btn-ink btn-md">{t('Configurar estanterías')}</Link>}
+          action={limited ? undefined : <Link to="/ajustes/estanterias" className="btn btn-ink btn-md">{t('Configurar estanterías')}</Link>}
         />
       </>
     );
@@ -115,11 +115,11 @@ export function ShelvesPage() {
       <PageHeader
         title={t('Vuestras estanterías')}
         subtitle={`${shelf.name} · ${shelf.cols} × ${shelf.rows}${roomOf(shelf) !== shelf.name ? ` · ${roomName(roomOf(shelf))}` : ''}${wallTag(shelf) ? ` · ${wallTag(shelf)}` : ''}`}
-        actions={
+        actions={limited ? undefined : (
           <Link to="/ajustes/estanterias" className="shelves-icon-btn" aria-label={t('Configurar estanterías')} title={t('Configurar estanterías')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2.2" /><circle cx="8" cy="17" r="2.2" /></svg>
           </Link>
-        }
+        )}
       />
 
       <Search
@@ -170,7 +170,7 @@ export function ShelvesPage() {
       </div>
 
       <div className="shelves-layout">
-        <section className={cx('shelves-stage', wall && 'is-hidden-mobile')} ref={stage} aria-label={t('Estantería {name}', { name: shelf.name })}>
+        <section className={cx('shelves-stage', wall && 'is-hidden-mobile')} ref={stage} data-tour="shelves-stage" aria-label={t('Estantería {name}', { name: shelf.name })}>
           <div className={cx('shelves-scroll', wide > 0 && 'is-wide')} style={wide ? ({ '--shelf-min': `${wide}px` } as CSSProperties) : undefined}>
           <ShelfSvg
             view={active!}
@@ -191,7 +191,7 @@ export function ShelvesPage() {
           <div className="shelves-floor" />
           <p className="shelves-hint">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.8 1.8 0 0 1 3.6 0V11" /><path d="M12.6 10V8.6a1.8 1.8 0 0 1 3.6 0V11" /><path d="M16.2 10.4a1.8 1.8 0 0 1 3.6 0V15a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-4.8-2.4L4.6 15.4a1.8 1.8 0 0 1 2.8-2.2L9 15" /></svg>
-            {active!.count ? t('Toca una caja y saldrá de su hueco.') : t('Vacía: colocad cajas desde «Ordenar» o moviéndolas desde otra estantería.')}
+            {active!.count ? t('Toca una caja y saldrá de su hueco.') : limited ? t('Vacía.') : t('Vacía: colocad cajas desde «Ordenar» o moviéndolas desde otra estantería.')}
           </p>
           <div className="shelves-stats">
             <span className="shelves-stat is-die">{tn(active!.count, '{n} caja', '{n} cajas')}</span>
@@ -221,14 +221,14 @@ export function ShelvesPage() {
               ))}
             </div>
           ))}
-          <Link to="/estanterias/ordenar" className="shelves-arrange-cta">
+          {!limited && <Link to="/estanterias/ordenar" className="shelves-arrange-cta">
             <span>
               <b>{t('Ordenar las estanterías')}</b>
               <small>{unplaced ? `${tn(unplaced, '{n} juego sin sitio', '{n} juegos sin sitio')} · ` : ''}{t('por color, tamaño, uso…')}</small>
             </span>
             <span aria-hidden="true">→</span>
-          </Link>
-          <ProposalsLink />
+          </Link>}
+          {!limited && <ProposalsLink />}
         </section>
       </div>
 
@@ -288,12 +288,12 @@ interface Thing {
 }
 
 function Search({ onFound, onFoundCell }: { onFound: (gameId: string) => void; onFoundCell: (shelfId: string, col: number, row: number) => void }) {
-  const { data, gameById } = useStore();
-  // Objetos en cajones y cajas, y decoración expuesta.
+  const { data, gameById, limited } = useStore();
+  // Objetos en cajones y cajas (no para invitados), y decoración expuesta.
   const things = useMemo(() => {
     const list: Thing[] = [];
     const byId = new Map(data.shelves.map((s) => [s.id, s]));
-    for (const s of data.shelves) {
+    for (const s of limited ? [] : data.shelves) {
       for (const f of s.blocked) {
         (f.contents ?? []).forEach((item, i) => list.push({
           key: `c:${s.id}:${f.col}:${f.row}:${i}`, text: itemText(item), words: itemWords(item).map(fold),
@@ -310,7 +310,7 @@ function Search({ onFound, onFoundCell }: { onFound: (gameId: string) => void; o
       }));
     }
     return list;
-  }, [data.shelves, data.decor]);
+  }, [data.shelves, data.decor, limited]);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const shelfById = useMemo(() => new Map(data.shelves.map((s) => [s.id, s])), [data.shelves]);
@@ -335,7 +335,7 @@ function Search({ onFound, onFoundCell }: { onFound: (gameId: string) => void; o
   };
 
   return (
-    <div className="shelves-search" role="search">
+    <div className="shelves-search" role="search" data-tour="shelves-search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
       <input
         className="input"

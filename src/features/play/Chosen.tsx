@@ -12,7 +12,7 @@ import { GameFace, PlayTimeBar, Ratings, WhereIsIt } from './parts';
 import { t } from '../../i18n';
 
 export function ChosenGame({ game, participantIds, sessionId, guests = 0 }: { game: Game; participantIds: string[]; sessionId?: string | null; guests?: number }) {
-  const { data } = useStore();
+  const { data, limited } = useStore();
   const [logging, setLogging] = useState(false);
   const [logged, setLogged] = useState(false);
   const people = data.people.filter((p) => participantIds.includes(p.id));
@@ -23,10 +23,10 @@ export function ChosenGame({ game, participantIds, sessionId, guests = 0 }: { ga
         <GameFace game={game} className="play-face-sm" />
         <div className="row">{meta.map((m) => <Chip key={m}>{m}</Chip>)}</div>
         <PlayTimeBar game={game} compact />
-        {people.length > 0 && <Ratings game={game} people={people} />}
+        {!limited && people.length > 0 && <Ratings game={game} people={people} />}
       </div>
       <div className="card"><WhereIsIt game={game} /></div>
-      {logged ? (
+      {limited ? null : logged ? (
         <div className="play-logged">
           <strong>{t('Partida apuntada.')}</strong> <Link to="/partidas">{t('Ver partidas')}</Link>
         </div>
