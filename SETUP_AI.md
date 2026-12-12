@@ -23,7 +23,7 @@ Attribution rule: see [AGENTS.md](AGENTS.md).
 
 ## 1. First questions (ask them all together, with these defaults)
 
-1. Which language do you want? (es, en, fr, it, pt, de, el, qya, sjn, tlh; each device can change it)
+1. Which language do you want? (es, en, fr, it, pt, de, el, zh, ja, qya, sjn, tlh; each device can change it)
 2. Who plays? 1 to 4 names, and a favourite colour for each.
 3. Where should your data live?
    - **A. On your own computer** (most private). Phones reach it through Tailscale, at home or away. The

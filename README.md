@@ -72,7 +72,7 @@ Requires Node 22.13 or newer.
 
 ## Languages
 
-Español, English, Français, Italiano, Português, Deutsch, Ελληνικά, Quenya and Sindarin (with Tengwar)
+Español, English, Français, Italiano, Português, Deutsch, Ελληνικά, 中文, 日本語, Quenya and Sindarin (with Tengwar)
 and Klingon (with pIqaD).
 
 **The translations have not been reviewed by anyone.** They were machine-made and are offered as they
