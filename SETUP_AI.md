@@ -111,3 +111,25 @@ say which values are estimates, import, and place each game where the photo show
 Explain in plain words: the address, how to install it on each phone (Settings, "Install the app"), how to
 start it again if the computer restarts, where their data is, how to back up (also Settings, "Export
 everything"), and that they can ask you any time for changes, reorder proposals or an analysis of their plays.
+
+## 7. Verify it on their machine (your job, not theirs)
+
+The authors have **not tested** the Tailscale access, the automatic start-up, `scripts/setup.mjs` against a
+new Cloudflare account, or this whole walkthrough with a non-developer. You are the one who tests them, on
+the user's computer. Do not report the setup as finished until each line that applies to them is confirmed:
+
+- [ ] The app opens on the computer and `GET /api/bootstrap` answers (with the access code, if any).
+- [ ] A game you add is still there after stopping and starting the app.
+- [ ] Tailscale: the `https://...ts.net` address opens on each phone, on Wi-Fi **and** on mobile data.
+- [ ] The app installs on each phone.
+- [ ] Automatic start-up: after restarting the computer, the phone can reach the app without anyone touching
+      anything.
+- [ ] Cloudflare: the deployed address opens and asks for the access code.
+- [ ] A backup exists and you have checked that it contains their data.
+
+Run every check you can yourself. For what only a person can do (open something on the phone, restart), ask
+for it in one plain step and wait for the answer.
+
+If a command or step here is wrong or out of date, check the tool's current official documentation, fix it on
+their copy, and tell them what you changed. If it is a general fix, offer to open a pull request to
+https://github.com/juanmata42/meepler-open (with no personal data in it).
