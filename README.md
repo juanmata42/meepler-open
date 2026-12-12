@@ -8,6 +8,12 @@ Meepler is a free, self-hosted PWA for your board game shelf: see your games whe
 together until there is a match), log plays and ratings, and get guided shelf reorganisations. It runs
 on your computer and, for free, on Cloudflare Workers + D1.
 
+**Website:** https://juanmata42.github.io/meepler-open/
+
+## Keep it up to date
+
+Ask your AI: *"Update my Meepler following UPDATE.md, back up my data first."* Your data and your changes stay.
+
 ## Your app, your database, your data
 
 Meepler is built to **empower people, not to collect their data**. You do not need to be a developer: your AI

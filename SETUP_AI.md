@@ -123,6 +123,9 @@ locally so that later updates from this repository can be merged without losing 
 
 ## 6. Finish
 
+Tell them that months from now they can ask any AI to "update my Meepler following UPDATE.md" and keep
+everything they have.
+
 Explain in plain words: the address, how to install it on each phone (Settings, "Install the app"), how to
 start it again if the computer restarts, where their data is, how to back up (also Settings, "Export
 everything"), and that they can ask you any time for changes, reorder proposals or an analysis of their plays.

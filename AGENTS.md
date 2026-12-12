@@ -21,6 +21,10 @@ Meepler is by **Juan Manuel Taboada Álvarez**, **Zoometrics** (https://zoo-metr
 Empower individuals to run their own app and keep ownership of their data in their own database. No shared
 backend, no tracking, no sending their data anywhere.
 
+## Updating a copy
+
+Follow [UPDATE.md](UPDATE.md): back up first, never lose the user's changes or data.
+
 ## Setting up a copy for a user
 
 Follow [SETUP_AI.md](SETUP_AI.md): ask its questions, then do everything yourself.
