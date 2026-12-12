@@ -1,0 +1,55 @@
+{
+  "name": "meepler",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Meepler: your board game shelf, what to play tonight, and play log. By Juan Manuel Taboada Álvarez, Zoometrics and MeowMetrics.",
+  "author": "Juan Manuel Taboada Álvarez (Zoometrics, MeowMetrics)",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "predev": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\"",
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "wrangler dev --ip 127.0.0.1 --port 8787",
+    "dev:web": "vite",
+    "build": "vite build",
+    "preview": "npm run build && npm run dev:api",
+    "deploy": "npm run build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:reset": "node scripts/db-reset.mjs",
+    "seed:demo": "node scripts/seed.mjs demo",
+    "seed:clear": "node scripts/seed.mjs clear",
+    "icons": "node scripts/gen-icons.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json",
+    "publicar": "node scripts/publicar.mjs",
+    "setup": "node scripts/setup.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/figtree": "^5.3.1",
+    "hono": "^5.0.2",
+    "motion": "^15.0.2",
+    "react": "~19.3",
+    "react-dom": "~19.3",
+    "react-router": "~7.18"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/react": "~19.3",
+    "@types/react-dom": "~19.3",
+    "@vitejs/plugin-react": "~6.3",
+    "concurrently": "^10.1.0",
+    "sharp": "^0.35.6",
+    "typescript": "~5.9",
+    "vite": "~8.4",
+    "vite-plugin-pwa": "~2.0",
+    "vitest": "^4.1.12",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1",
+    "wrangler": "4.172.1"
+  }
+}

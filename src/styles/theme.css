@@ -1,0 +1,40 @@
+/* Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
+   Atribución obligatoria / attribution required: see LICENSE. Do not remove. */
+/* Tema "Juguete" con fondo gris roto. Solo claro. Usar estas variables, no colores sueltos. */
+:root {
+  color-scheme: light;
+
+  --bg: #efeeec;        /* fondo de la app */
+  --bg-soft: #f7f6f5;   /* paneles sobre el fondo */
+  --surface: #ffffff;   /* tarjetas */
+  --sunken: #dedcd8;    /* hueco vacío, carriles */
+  --on-ink: #f4f3f1;    /* texto sobre tinta */
+
+  --ink: #1b1530;
+  --ink-soft: #4a4262;
+  --tomato: #ff5a3c;
+  --grape: #5b3bf0;     /* uva */
+  --die: #ffc93c;       /* dado */
+  --felt: #2bd4a4;      /* tapete */
+  --lilac: #c9beff;
+  --warn-bg: #ffd9cf;
+  --ok-bg: #e3fbf3;
+
+  --line: 2.5px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-lg: 6px 6px 0 var(--ink);
+  --shadow-accent: 3px 3px 0 var(--tomato);
+
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 22px;
+
+  --font-display: 'Meepler Scripts', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Meepler Scripts', 'Figtree', system-ui, sans-serif;
+
+  --gap: 14px;
+  --nav-h: 68px;        /* barra inferior (móvil) */
+  --nav-w: 232px;       /* barra lateral (escritorio, >= 900px) */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

@@ -1,0 +1,17 @@
+/* Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
+   Atribución obligatoria / attribution required: see LICENSE. Do not remove. */
+/* Alfabetos propios, en el área de uso privado (registro ConScript). unicode-range hace que solo se
+   descarguen y usen para sus caracteres; el resto del texto sigue con las fuentes de siempre.
+   Licencias SIL OFL 1.1 junto a cada fichero. */
+@font-face {
+  font-family: 'Meepler Scripts';
+  src: url('./AlcarinTengwar-Regular.woff2') format('woff2');
+  unicode-range: U+E000-E08F;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Meepler Scripts';
+  src: url('./pIqaD-qolqoS.ttf') format('truetype');
+  unicode-range: U+F8D0-F8F9;
+  font-display: swap;
+}

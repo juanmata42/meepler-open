@@ -1,0 +1,33 @@
+/* Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
+   Atribución obligatoria / attribution required: see LICENSE. Do not remove. */
+/* Prefijo de clase: journal- */
+.journal-log { flex: none; }
+.journal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+/* "Cogiendo polvo" puede listar casi toda la ludoteca: lo que no está a la vista no se pinta. */
+.journal-list > li { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+.journal-play { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; text-decoration: none; background: var(--surface); border: var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); cursor: pointer; }
+.journal-play-text { display: flex; flex-direction: column; margin-right: auto; min-width: 0; font-size: 13px; }
+.journal-play-text strong { font-size: 15px; }
+.gamebox.journal-thumb span, .gamebox.journal-thumb i { display: none; }
+
+.journal-picker { list-style: none; margin: 0; padding: 4px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.journal-chosen { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.journal-chosen strong { font-family: var(--font-display); font-size: 19px; }
+.input.journal-date { width: auto; flex: 1; min-width: 150px; }
+.journal-save { position: sticky; bottom: calc(-18px - var(--safe-bottom)); margin: 0 -18px; padding: 10px 18px 14px; background: var(--surface); }
+
+.journal-columns { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.journal-idea { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: var(--ok-bg); }
+.journal-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.journal-tile { display: flex; flex-direction: column; padding: 10px 14px; background: var(--surface); border: var(--line); border-radius: var(--radius); font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.journal-tile strong { font-family: var(--font-display); font-size: 30px; color: var(--ink); line-height: 1.1; }
+.journal-bar { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 2.5ch; align-items: center; gap: 10px; font-weight: 700; font-size: 13px; }
+.journal-bar-label { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+.journal-track { height: 14px; background: var(--bg); border-radius: 4px; }
+.journal-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.journal-bar strong { text-align: right; }
+
+@media (min-width: 900px) {
+  .journal-log { align-self: flex-start; }
+  .journal-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

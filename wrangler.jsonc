@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meepler",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-10-01",
+  // El frontend (Vite) se compilará en ./dist. /api/* siempre pasa antes por el Worker.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "meepler",
+      // Sustituir por el id que devuelva `wrangler d1 create meepler` antes del primer despliegue.
+      "database_id": "PUT-YOUR-DATABASE-ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

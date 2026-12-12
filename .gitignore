@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+meepler-export*.json
+
+# fotos de la ludoteca (no se suben)
+/*.jpeg
+/*.jpg
+/*.heic
+/fotos/
+/*.zip
+
+# propuestas y copias locales (tools/propuestas)
+/local/

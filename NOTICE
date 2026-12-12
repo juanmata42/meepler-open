@@ -1,0 +1,11 @@
+Meepler
+Created by Juan Manuel Taboada Álvarez
+Zoometrics (https://zoo-metrics.com/) · MeowMetrics (https://meowmetrics.com/en/)
+
+This attribution is a condition of the licence (see LICENSE). Keep this file.
+
+Third-party components:
+- Item drawings: OpenMoji (https://openmoji.org/), CC BY-SA 4.0. See src/ui/itemIcons/CREDITS.md
+- Alcarin Tengwar font by Toshi Omagari, SIL OFL 1.1. See src/i18n/fonts/OFL-AlcarinTengwar.txt
+- pIqaD qolqoS font by Daniel Dadap, SIL OFL 1.1. See src/i18n/fonts/OFL-pIqaD-qolqoS.txt
+- Figtree and Bricolage Grotesque fonts, SIL OFL 1.1.

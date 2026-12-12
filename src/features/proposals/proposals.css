@@ -1,0 +1,132 @@
+/* Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
+   Atribución obligatoria / attribution required: see LICENSE. Do not remove. */
+/* Propuestas de ordenación y "Vamos a reordenar". Estilo Juguete, móvil primero. */
+.shelves-arrange-cta.is-proposals { background: var(--lilac); }
+
+.proposals-loading { display: grid; place-items: center; min-height: 30dvh; }
+
+/* ---------- lista ---------- */
+.proposals-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+@media (min-width: 900px) { .proposals-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.proposals-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; text-decoration: none; color: inherit;
+  background: var(--surface); border: var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+}
+.proposals-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.proposals-card.is-chosen { background: var(--die); }
+.proposals-card.is-discarded { opacity: 0.6; box-shadow: none; }
+.proposals-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.proposals-card-head b { font-family: var(--font-display); font-size: 19px; line-height: 1.15; }
+.proposals-card-text { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.proposals-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.proposals-status {
+  flex: none; padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--bg);
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.proposals-status.is-chosen { background: var(--ink); color: var(--on-ink); }
+.proposals-status.is-applied { background: var(--felt); }
+.proposals-votes { display: flex; gap: 6px; }
+.proposals-vote { position: relative; display: inline-flex; }
+.proposals-vote i {
+  position: absolute; right: -6px; bottom: -4px; min-width: 18px; height: 16px; padding: 0 3px; display: grid; place-items: center;
+  border: 1.5px solid var(--ink); border-radius: 8px; background: var(--surface); font-size: 9.5px; font-weight: 900; font-style: normal;
+}
+.proposals-vote.is-yes i { background: var(--felt); }
+.proposals-vote.is-no i { background: var(--tomato); }
+
+/* ---------- una propuesta ---------- */
+.proposals-lead { margin: 0; font-size: 15.5px; line-height: 1.45; }
+.proposals-facts { display: flex; flex-direction: column; gap: 8px; }
+.proposals-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.proposals-chips span { padding: 4px 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface); font-size: 12.5px; font-weight: 700; }
+.proposals-facts ul, .proposals-issues ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.proposals-notes summary { cursor: pointer; font-weight: 800; font-size: 13.5px; padding: 4px 0; }
+.proposals-notes ul { margin-top: 6px; }
+.proposals-issues { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: var(--line); border-radius: var(--radius); background: var(--warn-bg); }
+.proposals-issues b { font-size: 14px; }
+
+.proposals-compare .shelves-seg { align-self: flex-start; }
+.proposals-wall { display: flex; flex-direction: column; gap: 12px; }
+.proposals-wall figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.proposals-wall figcaption { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.proposals-hint { margin: 0; font-size: 12.5px; }
+
+.proposals-reviews { display: flex; flex-direction: column; gap: 10px; }
+.proposals-review { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--surface); border: var(--line); border-radius: var(--radius); }
+.proposals-review.is-yes { background: var(--ok-bg); }
+.proposals-review.is-no { background: #fff1ed; }
+.proposals-review-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.proposals-review-head > b { flex: 1; min-width: 80px; font-size: 15px; }
+.proposals-review-votes { display: flex; gap: 6px; }
+.proposals-review-votes button {
+  min-height: 38px; padding: 0 12px; border: var(--line); border-radius: 999px; background: var(--surface);
+  font-weight: 800; font-size: 13px; cursor: pointer;
+}
+.proposals-like.is-on { background: var(--felt); box-shadow: var(--shadow-sm); }
+.proposals-dislike.is-on { background: var(--tomato); box-shadow: var(--shadow-sm); }
+.proposals-comment { display: flex; gap: 8px; align-items: center; }
+.proposals-comment .input { flex: 1; min-width: 0; }
+
+.proposals-actions { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.proposals-actions p { margin: 0; }
+.proposals-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.proposals-actions-row .btn { flex: 1; white-space: nowrap; padding: 0 12px; }
+.proposals-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.btn.is-quiet { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+/* ---------- vamos a reordenar ---------- */
+.proposals-progress { display: flex; flex-direction: column; gap: 8px; }
+.proposals-progress-head { display: flex; flex-direction: column; }
+.proposals-progress-head b { font-family: var(--font-display); font-size: 20px; }
+.proposals-progress-head small { font-size: 12.5px; }
+.proposals-bar { height: 16px; border: var(--line); border-radius: 999px; background: var(--surface); overflow: hidden; }
+.proposals-bar i { display: block; height: 100%; background: var(--felt); border-right: 2.5px solid var(--ink); transition: width 0.4s; }
+
+.proposals-step {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: var(--surface);
+  border: var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+}
+.proposals-step header small { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.proposals-step header h2 { font-size: 24px; line-height: 1.1; }
+.proposals-step-shelf { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.proposals-step-shelf .shelves-svg { width: 100%; max-height: 38dvh; }
+.proposals-step-shelf figcaption { font-size: 12px; }
+.proposals-move { display: flex; flex-direction: column; gap: 6px; }
+.proposals-move h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.proposals-move h3::before { content: ''; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; }
+.proposals-move.is-out h3::before { background: var(--tomato); }
+.proposals-move.is-in h3::before { background: var(--felt); }
+.proposals-move ul, .proposals-move ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; counter-reset: in; }
+.proposals-move li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 5px 10px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--bg-soft); }
+.proposals-move ol li { counter-increment: in; }
+.proposals-move ol li::before { content: counter(in); width: 18px; flex: none; font-weight: 900; font-size: 13px; text-align: center; }
+.proposals-move li > i { width: 10px; height: 26px; flex: none; border: 2px solid var(--ink); border-radius: 3px; }
+.proposals-move li > i.is-decor { width: 18px; height: 18px; border-radius: 50%; background: var(--lilac); }
+.proposals-move li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.proposals-move li b { font-size: 14px; overflow-wrap: anywhere; }
+.proposals-move li small { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.proposals-keep { margin: 0; font-size: 13.5px; }
+.proposals-step-actions { display: flex; gap: 8px; align-items: stretch; }
+.proposals-step-actions .btn-block { flex: 1; }
+
+.proposals-steps { display: flex; flex-direction: column; gap: 8px; }
+.proposals-steps p { margin: 0; font-size: 13px; }
+.proposals-steps ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+@media (min-width: 700px) { .proposals-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.proposals-step-row {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; text-align: left;
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: 12px; cursor: pointer; font: inherit; color: inherit;
+}
+.proposals-step-row > i {
+  width: 24px; height: 24px; flex: none; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%;
+  font-style: normal; font-weight: 900; font-size: 13px; background: var(--surface);
+}
+.proposals-step-row > span { display: flex; flex-direction: column; min-width: 0; }
+.proposals-step-row b { font-size: 14px; }
+.proposals-step-row small { font-size: 12px; }
+.proposals-step-row.is-on { background: var(--die); box-shadow: var(--shadow-sm); }
+.proposals-step-row.is-done { background: var(--ok-bg); cursor: default; opacity: 1; }
+.proposals-step-row.is-done > i { background: var(--felt); }
+.proposals-all { padding-bottom: 8px; }
+.proposals-done { display: flex; flex-direction: column; gap: 10px; padding: 18px; background: var(--felt); border: var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.proposals-done p { margin: 0; font-weight: 700; }

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use Meepler, you must credit its authors (see LICENSE)."
+title: "Meepler"
+abstract: "Board game collection app by Juan Manuel Taboada Álvarez, Zoometrics and MeowMetrics."
+authors:
+  - family-names: "Taboada Álvarez"
+    given-names: "Juan Manuel"
+    affiliation: "Zoometrics"
+  - name: "Zoometrics"
+    website: "https://zoo-metrics.com/"
+  - name: "MeowMetrics"
+    website: "https://meowmetrics.com/en/"

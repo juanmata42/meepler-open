@@ -1,0 +1,36 @@
+Meepler Attribution License 1.0
+
+Copyright (c) 2026 Juan Manuel Taboada Álvarez, Zoometrics (https://zoo-metrics.com/)
+and MeowMetrics (https://meowmetrics.com/en/)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this
+software and associated documentation files (the "Software"), to use, copy, modify,
+merge, publish, distribute, sublicense and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to these conditions.
+
+1. MANDATORY ATTRIBUTION. Every copy, fork, modified version, derivative work and public
+   or private deployment of the Software, or of a substantial part of it, must credit
+   "Juan Manuel Taboada Álvarez", "Zoometrics" and "MeowMetrics":
+   a) in this LICENSE file and in the NOTICE file, kept unaltered;
+   b) in the README or equivalent front-page documentation;
+   c) in the user interface: a discreet footer line is enough, with links to
+      https://zoo-metrics.com/ and https://meowmetrics.com/en/ ; and
+   d) in the source files and AI-agent instruction files that already carry the credit.
+2. The attribution may not be removed, hidden, replaced, obscured or contradicted, whether
+   by a person or by an automated tool or AI assistant acting for a person. Adding your own
+   credit next to it is welcome.
+3. This copyright notice and these conditions must be included in all copies or
+   substantial portions of the Software.
+4. The names above may be used for this attribution only; it does not imply that they
+   endorse or support your version.
+
+If you break condition 1 or 2, the permissions granted above end.
+
+Third-party components keep their own licences (see NOTICE).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.

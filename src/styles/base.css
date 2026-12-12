@@ -1,0 +1,96 @@
+/* Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
+   Atribución obligatoria / attribution required: see LICENSE. Do not remove. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+h1 { font-size: 27px; }
+h2 { font-size: 21px; }
+h3 { font-size: 17px; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+
+/* Utilidades compartidas */
+.stack { display: flex; flex-direction: column; gap: var(--gap); }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.muted { color: var(--ink-soft); }
+.grid-cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+
+/* Shell: móvil primero, barra inferior */
+.shell { min-height: 100dvh; }
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 18px calc(var(--nav-h) + var(--safe-bottom) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding: 0 6px var(--safe-bottom);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  background: var(--surface);
+  border-top: var(--line);
+}
+.nav-logo { display: none; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; font-size: 11px; font-weight: 600; }
+.nav-icon { width: 52px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.nav-item.active { font-weight: 800; }
+.nav-item.active .nav-icon { background: var(--ink); color: var(--die); }
+
+@media (min-width: 900px) {
+  .shell { padding-left: var(--nav-w); }
+  .page { padding: 28px 36px 48px; }
+  .nav {
+    inset: 0 auto 0 0;
+    width: var(--nav-w);
+    height: auto;
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    border-top: 0;
+    border-right: var(--line);
+  }
+  .nav-logo { display: block; margin: 0 6px 20px; }
+  .nav-item { flex-direction: row; gap: 10px; padding: 7px 10px; border-radius: var(--radius); font-size: 15px; }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item.active { background: var(--ink); color: var(--on-ink); }
+}
+
+/* Pantallas sin shell (cargando, código, quién eres) */
+.fullscreen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+}
+.who { position: fixed; inset: 0; z-index: 50; }
+.who-list { width: min(320px, 100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
