@@ -8,16 +8,43 @@ Meepler is a free, self-hosted PWA for your board game shelf: see your games whe
 together until there is a match), log plays and ratings, and get guided shelf reorganisations. It runs
 on your computer and, for free, on Cloudflare Workers + D1.
 
-## Set it up with your AI (recommended)
+## Your app, your database, your data
 
-Clone the repository, open it with Claude Code, Codex, Gemini CLI, Cursor or any coding agent, and say:
+Meepler is built to **empower people, not to collect their data**. You do not need to be a developer: your AI
+assistant does the technical work, and everything you record stays in **your own database**, on your computer
+or in your own cloud account. The authors have no server, no accounts and no access to it.
 
-> Set up Meepler for me following SETUP_AI.md.
+## Start here (no coding needed)
 
-The AI asks a few questions, installs and publishes everything, and then only needs your photos to
-catalogue your games. The app itself has no AI and needs no API key.
+1. **Get an AI assistant that can work on your computer**, not just chat: for example the Claude desktop app
+   (its *Code* tab), Claude Code, Codex, Gemini CLI or Cursor. Some need a paid plan. On Windows, the Claude
+   desktop app also asks for [Git for Windows](https://git-scm.com/downloads/win).
+2. **Make an empty folder** called `meepler` and open it in that assistant.
+3. **Copy and paste this:**
 
-## By hand
+   > Set up Meepler for me from https://github.com/juanmata42/meepler-open . Download it, read SETUP_AI.md and
+   > follow it. I am not a developer: ask me your questions first, then guide me step by step.
+
+4. **Answer its questions:** language, who plays, where your data should live, your phones, your shelves and
+   whether you already have a list of your games.
+5. **Take the photos** of your shelves when it asks. It catalogues the games for you.
+
+Your assistant will ask permission before running things on your computer: read what it says before accepting.
+What it reads to help you, such as your photos, is processed by that AI provider under its terms.
+
+## Where your data can live
+
+| | On your computer | In your own Cloudflare account |
+|---|---|---|
+| Database | A file on your computer | Your own D1 database |
+| Phone access | [Tailscale](https://tailscale.com/), at home and away | Any browser |
+| Computer must be on | Yes | No |
+| Accounts needed | Tailscale | Cloudflare |
+
+Both have free options for household use (check their current terms). The app itself has no AI and needs no
+API key.
+
+## For developers
 
 ```
 npm install
@@ -25,7 +52,8 @@ npm run db:migrate:local
 npm run dev          # http://localhost:5173
 npm run seed:demo    # sample data (npm run seed:clear removes it)
 npm test
-node scripts/setup.mjs --cloud --code "your-code"   # publish to Cloudflare (free plan)
+npm run home         # build and serve on http://127.0.0.1:8787 with the local database
+node scripts/setup.mjs --cloud --code "your-code"   # publish to your Cloudflare account
 ```
 
 Requires Node 22.13 or newer.

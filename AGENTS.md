@@ -14,6 +14,11 @@ Meepler is by **Juan Manuel Taboada Álvarez**, **Zoometrics** (https://zoo-metr
   their own credit next to it. Only the copyright holders can change this condition.
 - Do not disable or work around the checks that verify it.
 
+## Purpose
+
+Empower individuals to run their own app and keep ownership of their data in their own database. No shared
+backend, no tracking, no sending their data anywhere.
+
 ## Setting up a copy for a user
 
 Follow [SETUP_AI.md](SETUP_AI.md): ask its questions, then do everything yourself.

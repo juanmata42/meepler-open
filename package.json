@@ -23,10 +23,11 @@
     "seed:demo": "node scripts/seed.mjs demo",
     "seed:clear": "node scripts/seed.mjs clear",
     "icons": "node scripts/gen-icons.mjs",
-    "test": "vitest run --testTimeout=60000",
+    "test": "vitest run --dir tests --testTimeout=60000",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json",
     "publicar": "node scripts/publicar.mjs",
-    "setup": "node scripts/setup.mjs"
+    "setup": "node scripts/setup.mjs",
+    "home": "npm run db:migrate:local && npm run build && wrangler dev --ip 127.0.0.1 --port 8787"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.3.2",
