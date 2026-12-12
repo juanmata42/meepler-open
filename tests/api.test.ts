@@ -12,7 +12,8 @@ import playedColumn from '../migrations/0005_played_status.sql?raw';
 import proposalTables from '../migrations/0006_proposals.sql?raw';
 import decorInFront from '../migrations/0007_decor_in_front.sql?raw';
 import books from '../migrations/0008_books.sql?raw';
-import type { Bootstrap, DecorZone, ExportData, Game, Shelf } from '../shared/types';
+import pricesGuests from '../migrations/0009_prices_guests_scores.sql?raw';
+import type { Bootstrap, DecorZone, ExportData, Game, Person, Play, Shelf } from '../shared/types';
 
 const statementsOf = (sql: string) => sql.replace(/^--.*$/gm, '').split(/;\s*$/m).filter((s) => s.trim());
 
@@ -29,7 +30,7 @@ beforeAll(async () => {
   await db.batch(statementsOf(wallColumn + expansionColumns).map((s) => db.prepare(s)));
   // Un juego de antes de "¿habéis jugado?", para comprobar que la migración 0005 no pierde nada.
   await db.prepare(`INSERT INTO games (id, name, color_primary) VALUES ('antiguo', 'Zz antiguo', '#123456')`).run();
-  await db.batch(statementsOf(playedColumn + proposalTables + decorInFront + books).map((s) => db.prepare(s)));
+  await db.batch(statementsOf(playedColumn + proposalTables + decorInFront + books + pricesGuests).map((s) => db.prepare(s)));
 }, 60_000);
 afterAll(() => proxy?.dispose());
 
@@ -395,5 +396,72 @@ describe('libros', () => {
     expect(suggest.data.cards?.map((c) => c.gameId) ?? []).not.toContain(book);
     await call('DELETE', `/games/${book}?force=true`);
     await call('DELETE', `/games/${normal}`);
+  });
+});
+
+describe('precios', () => {
+  it('se importan, se editan, se validan y sin precio no hay tipo inventado', async () => {
+    expect((await call<Game>('GET', '/games/antiguo')).data).toMatchObject({ priceEur: null, priceType: null });
+    const res = await call<{ gameIds: string[] }>('POST', '/import/games', {
+      games: [{ name: 'Con precio', priceEur: 39.95, priceType: 'launch' }, { name: 'Sin precio' }],
+    });
+    const [priced, unpriced] = res.data.gameIds as [string, string];
+    expect((await call<Game>('GET', `/games/${priced}`)).data).toMatchObject({ priceEur: 39.95, priceType: 'launch' });
+    // Reimportar sin precio no lo borra.
+    await call('POST', '/import/games', { games: [{ name: 'Con precio', year: 2020 }] });
+    expect((await call<Game>('GET', `/games/${priced}`)).data.priceEur).toBe(39.95);
+    expect((await call<Game>('PATCH', `/games/${unpriced}`, { priceEur: 20, priceType: 'estimated' })).data).toMatchObject({ priceEur: 20, priceType: 'estimated' });
+    expect((await call('PATCH', `/games/${unpriced}`, { priceEur: -1 })).status).toBe(400);
+    expect((await call('PATCH', `/games/${unpriced}`, { priceType: 'regalo' })).status).toBe(400);
+    const tables = (await call<ExportData>('GET', '/export')).data.tables;
+    expect(tables.games?.find((g) => g.id === priced)).toMatchObject({ price_eur: 39.95, price_type: 'launch' });
+    await call('DELETE', `/games/${priced}`);
+    await call('DELETE', `/games/${unpriced}`);
+  });
+});
+
+describe('invitados y puntos', () => {
+  it('un invitado juega, gana y puntúa, pero no es una persona de la app', async () => {
+    const game = (await call<Game>('POST', '/games', { name: 'Con puntos' })).data;
+    const before = (await call<Bootstrap>('GET', '/bootstrap')).data;
+    const leo = before.people[0]!;
+    const created = await call<Person>('POST', '/guests', { name: 'Invitada' });
+    expect(created.status).toBe(201);
+    const guest = created.data;
+    // Con el mismo nombre se reutiliza.
+    expect((await call<Person>('POST', '/guests', { name: ' invitada ' })).data.id).toBe(guest.id);
+
+    const after = (await call<Bootstrap>('GET', '/bootstrap')).data;
+    expect(after.people.map((p) => p.id)).toEqual(before.people.map((p) => p.id));
+    expect(after.guests.map((g) => g.id)).toContain(guest.id);
+    // No valora, no etiqueta, no entra en sesiones ni se gestiona como persona.
+    expect((await call('PUT', `/games/${game.id}/rating`, { personId: guest.id, rating: 7 })).status).toBe(400);
+    expect((await call('POST', '/tags', { kind: 'custom', name: 'Suya', personId: guest.id })).status).toBe(400);
+    expect((await call('POST', '/sessions', { participantIds: [leo.id, guest.id] })).status).toBe(400);
+    expect((await call('GET', `/people/${guest.id}`)).status).toBe(404);
+
+    const play = await call<Play>('POST', '/plays', {
+      gameId: game.id, personIds: [leo.id, guest.id], winnerPersonId: guest.id, scores: { [leo.id]: 41, [guest.id]: 52.5 },
+    });
+    expect(play.status).toBe(201);
+    expect(play.data).toMatchObject({ winnerPersonId: guest.id, scores: { [leo.id]: 41, [guest.id]: 52.5 } });
+    // Sin puntos también vale, y queda {}.
+    const plain = await call<Play>('POST', '/plays', { gameId: game.id, personIds: [leo.id, guest.id] });
+    expect(plain.data.scores).toEqual({});
+    expect((await call('POST', '/plays', { gameId: game.id, personIds: [leo.id], scores: { [guest.id]: 3 } })).status).toBe(400);
+    expect((await call('POST', '/plays', { gameId: game.id, personIds: [leo.id], scores: { [leo.id]: 'x' } })).status).toBe(400);
+
+    // Editar otra cosa conserva los puntos; quitar a alguien se lleva los suyos; null los borra.
+    expect((await call<Play>('PATCH', `/plays/${play.data.id}`, { notes: 'reñida' })).data.scores).toEqual({ [leo.id]: 41, [guest.id]: 52.5 });
+    expect((await call<Play>('PATCH', `/plays/${play.data.id}`, { personIds: [leo.id], winnerPersonId: null })).data.scores).toEqual({ [leo.id]: 41 });
+    expect((await call<Play>('PATCH', `/plays/${play.data.id}`, { scores: { [leo.id]: null } })).data.scores).toEqual({});
+
+    // Borrar un invitado con partidas hay que pedirlo.
+    expect((await call('PATCH', `/guests/${guest.id}`, { name: 'Invitada 2' })).status).toBe(200);
+    expect((await call('DELETE', `/guests/${guest.id}`)).status).toBe(409);
+    expect((await call('DELETE', `/guests/${leo.id}`)).status).toBe(404);
+    expect((await call('DELETE', `/guests/${guest.id}?force=true`)).status).toBe(204);
+    expect((await call<Play>('GET', `/plays/${plain.data.id}`)).data.personIds).toEqual([leo.id]);
+    await call('DELETE', `/games/${game.id}?force=true`);
   });
 });

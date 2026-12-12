@@ -51,7 +51,7 @@ describe('libros', () => {
   it('no cogen polvo ni cuentan en las estadísticas de partidas, aunque se apunten', () => {
     const games = [g('Catan'), g('Manual de rol', { kind: 'book' })];
     expect(dustyGames(games).map((x) => x.id)).toEqual(['Catan']);
-    const play = (id: string, gameId: string) => ({ id, gameId, sessionId: null, playedOn: '2026-12-01', setupMin: null, playMin: 60, teardownMin: null, personIds: [], winnerPersonId: null, coopWon: null, notes: null });
+    const play = (id: string, gameId: string) => ({ id, gameId, sessionId: null, playedOn: '2026-12-01', setupMin: null, playMin: 60, teardownMin: null, personIds: [], winnerPersonId: null, coopWon: null, notes: null, scores: {} });
     const stats = playStats([play('p1', 'Catan'), play('p2', 'Manual de rol')], new Map(games.map((x) => [x.id, x])), []);
     expect(stats).toMatchObject({ total: 1, distinct: 1, hours: 1 });
     expect(stats.top.map((t) => t.game.id)).toEqual(['Catan']);

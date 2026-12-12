@@ -14,20 +14,23 @@ export async function all<T = Row>(db: D1Database, sql: string, ...params: unkno
   return (await db.prepare(sql).bind(...params).all<T>()).results;
 }
 
+// 'people' son quienes usan la app; 'players', también los invitados (para las partidas).
+const source = (table: string) => (table === 'people' ? 'people WHERE guest = 0' : table === 'players' ? 'people WHERE true' : `${table} WHERE true`);
+
 export async function mustExist(db: D1Database, table: 'games' | 'people' | 'tags' | 'shelves' | 'decor_zones' | 'plays' | 'sessions', id: string) {
-  const row = await db.prepare(`SELECT * FROM ${table} WHERE id = ?`).bind(id).first<Row>();
+  const row = await db.prepare(`SELECT * FROM ${source(table)} AND id = ?`).bind(id).first<Row>();
   if (!row) fail(404, `No existe: ${table}/${id}`);
   return row;
 }
 
 /** Falla si algún id no está en la tabla. */
-export async function mustAllExist(db: D1Database, table: 'games' | 'people' | 'tags', ids: string[]) {
+export async function mustAllExist(db: D1Database, table: 'games' | 'people' | 'players' | 'tags', ids: string[]) {
   const missing = await all<{ value: string }>(
     db,
-    `SELECT value FROM json_each(?) WHERE value NOT IN (SELECT id FROM ${table})`,
+    `SELECT value FROM json_each(?) WHERE value NOT IN (SELECT id FROM ${source(table)})`,
     JSON.stringify(ids),
   );
-  if (missing.length) fail(400, `No existe: ${table}/${missing[0]!.value}`);
+  if (missing.length) fail(400, `No existe: ${table === 'players' ? 'people' : table}/${missing[0]!.value}`);
 }
 
 /**
@@ -96,7 +99,10 @@ export const toSwipe = (r: Row): Swipe => ({
   createdAt: r.created_at as string,
 });
 
-export const getPeople = async (db: D1Database) => (await all(db, 'SELECT * FROM people ORDER BY created_at, rowid')).map(toPerson);
+export const getPeople = async (db: D1Database) =>
+  (await all(db, 'SELECT * FROM people WHERE guest = 0 ORDER BY created_at, rowid')).map(toPerson);
+export const getGuests = async (db: D1Database) =>
+  (await all(db, 'SELECT * FROM people WHERE guest = 1 ORDER BY name COLLATE NOCASE')).map(toPerson);
 export const getTags = async (db: D1Database) => (await all(db, 'SELECT * FROM tags ORDER BY kind, name COLLATE NOCASE')).map(toTag);
 export const getShelves = async (db: D1Database) =>
   (await all(db, 'SELECT * FROM shelves ORDER BY room, wall, pos_x, pos_y, name')).map(toShelf);
@@ -129,6 +135,9 @@ export async function getGames(db: D1Database, id?: string): Promise<Game[]> {
         playedStatus: (r.played_status as Game['playedStatus'] | undefined) ?? null,
         // Sin la migración 0008, todo son juegos.
         kind: (r.kind as Game['kind'] | undefined) ?? 'game',
+        // Sin la migración 0009, sin precio.
+        priceEur: (r.price_eur as number | null | undefined) ?? null,
+        priceType: (r.price_type as Game['priceType'] | undefined) ?? null,
         tagIds: [],
         ratings: [],
         placement: null,
@@ -156,16 +165,19 @@ export async function getGames(db: D1Database, id?: string): Promise<Game[]> {
 export async function getPlays(db: D1Database, filter: { id?: string; gameId?: string } = {}): Promise<Play[]> {
   const rows = await all(
     db,
-    `SELECT p.*, (SELECT json_group_array(person_id) FROM play_people WHERE play_id = p.id) AS person_ids
+    `SELECT p.*,
+            (SELECT json_group_array(person_id) FROM play_people WHERE play_id = p.id) AS person_ids,
+            (SELECT json_group_object(person_id, score) FROM play_people WHERE play_id = p.id AND score IS NOT NULL) AS scores
        FROM plays p
       WHERE (?1 IS NULL OR p.id = ?1) AND (?2 IS NULL OR p.game_id = ?2)
       ORDER BY p.played_on DESC, p.created_at DESC`,
     filter.id ?? null,
     filter.gameId ?? null,
   );
-  return rows.map(({ created_at: _, person_ids, coop_won, ...r }) => ({
+  return rows.map(({ created_at: _, person_ids, scores, coop_won, ...r }) => ({
     ...(fromRow(r) as unknown as Play),
     personIds: JSON.parse(person_ids as string),
+    scores: JSON.parse(scores as string),
     coopWon: coop_won === null ? null : coop_won === 1,
   }));
 }

@@ -81,6 +81,7 @@ export const SERVER_TEMPLATES: string[] = [
   'No existe la partida',
   'gameId y personIds son obligatorios',
   'El ganador no está entre los jugadores',
+  'Hay puntos de alguien que no juega',
   '{at}: como mucho {n} caracteres',
   '{at}: solo letras, números, - y _ (hasta 60)',
   '{at}: demasiado grande',

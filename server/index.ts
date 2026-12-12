@@ -4,9 +4,9 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { DEFAULT_WEIGHTS } from '../shared/recommend';
 import type { Bootstrap, ExportData, RecommenderWeights } from '../shared/types';
-import { all, getDecor, getGames, getPeople, getShelves, getTags, getWeights, nowIso } from './db';
+import { all, getDecor, getGames, getGuests, getPeople, getShelves, getTags, getWeights, nowIso } from './db';
 import { readBody, type AppEnv } from './env';
-import { people, placements, tags } from './routes/catalog';
+import { guests, people, placements, tags } from './routes/catalog';
 import { games, importGames } from './routes/games';
 import { plays } from './routes/plays';
 import { proposals } from './routes/proposals';
@@ -43,10 +43,10 @@ app.onError((err, c) => {
 
 app.get('/bootstrap', async (c) => {
   const db = c.env.DB;
-  const [peopleList, gameList, tagList, shelfList, decorList, settings] = await Promise.all([
-    getPeople(db), getGames(db), getTags(db), getShelves(db), getDecor(db), getWeights(db),
+  const [peopleList, guestList, gameList, tagList, shelfList, decorList, settings] = await Promise.all([
+    getPeople(db), getGuests(db), getGames(db), getTags(db), getShelves(db), getDecor(db), getWeights(db),
   ]);
-  return c.json<Bootstrap>({ people: peopleList, games: gameList, tags: tagList, shelves: shelfList, decor: decorList, settings });
+  return c.json<Bootstrap>({ people: peopleList, guests: guestList, games: gameList, tags: tagList, shelves: shelfList, decor: decorList, settings });
 });
 
 app.get('/settings', async (c) => c.json(await getWeights(c.env.DB)));
@@ -77,6 +77,7 @@ app.get('/export', async (c) => {
 app.route('/games', games);
 app.route('/import', importGames);
 app.route('/people', people);
+app.route('/guests', guests);
 app.route('/tags', tags);
 app.route('/shelves', shelves);
 app.route('/walls', walls);

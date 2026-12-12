@@ -1,7 +1,7 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
 import { Hono } from 'hono';
-import type { GameShape, ImportGamesResponse, ItemKind, PlayedStatus, TagKind } from '../../shared/types';
+import type { GameShape, ImportGamesResponse, ItemKind, PlayedStatus, PriceType, TagKind } from '../../shared/types';
 import { all, getGames, insertMany, mustAllExist, mustExist, newId, nowIso, run, update, type Row } from '../db';
 import { readBody, type AppEnv } from '../env';
 import { bool, fail, int, list, nullable, num, object, oneOf, str, type Check } from '../validate';
@@ -40,6 +40,8 @@ const FIELDS: Record<string, [string, Check<unknown>]> = {
   family: ['family', text],
   kind: ['kind', oneOf<ItemKind>('game', 'book')],
   playedStatus: ['played_status', nullable(oneOf<PlayedStatus>('never', 'long_ago', 'last_year'))],
+  priceEur: ['price_eur', nullable(num(0, 1_000_000))],
+  priceType: ['price_type', nullable(oneOf<PriceType>('current', 'launch', 'estimated'))],
 };
 
 const shape: Record<string, Check<unknown>> = Object.fromEntries(Object.entries(FIELDS).map(([key, [, check]]) => [key, check]));
@@ -183,7 +185,7 @@ export const importGames = new Hono<AppEnv>().post('/games', async (c) => {
   const key = (s: unknown) => String(s).trim().toLocaleLowerCase('es');
 
   const existing = await all(db, 'SELECT * FROM games');
-  const people = new Map((await all(db, 'SELECT id, name FROM people')).map((p) => [key(p.name), p.id as string]));
+  const people = new Map((await all(db, 'SELECT id, name FROM people WHERE guest = 0')).map((p) => [key(p.name), p.id as string]));
   const tagKey = (kind: unknown, name: unknown, personId: unknown) => JSON.stringify([kind, key(name), personId ?? null]);
   const tagIds = new Map((await all(db, 'SELECT * FROM tags')).map((t) => [tagKey(t.kind, t.name, t.person_id), t.id as string]));
   const personId = (name: string) => people.get(key(name)) ?? fail(400, `No existe la persona «${name}»`);

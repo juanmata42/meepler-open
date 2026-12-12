@@ -11,6 +11,7 @@ import { activeCount, applyFilters, COLORS, NO_FILTERS, SORTS, type Filters, typ
 import { FilterSheet } from './FilterSheet';
 import { averageRating, lastPlayedShort, plain, playersText, totalMinutes } from './format';
 import { GameForm } from './GameForm';
+import { euros, moneyStats } from './money';
 import { locale, t, tn } from '../../i18n';
 
 // Los filtros se conservan al ir a una ficha y volver.
@@ -28,6 +29,7 @@ export function LibraryPage() {
   const games = useMemo(() => applyFilters(data.games, data.tags, shown), [data.games, data.tags, shown]);
   const owned = data.games.filter((g) => !g.archived).length;
   const review = reviewCounts(data.games);
+  const money = moneyStats(data.games);
   const count = activeCount(filters);
   const tagName = new Map(data.tags.map((tag) => [tag.id, tag.name]));
 
@@ -72,6 +74,17 @@ export function LibraryPage() {
           <span aria-hidden="true">→</span>
         </Link>
       )}
+      <Link to="/ludoteca/dinero" className="library-review-cta is-money">
+        <span>
+          <b>{t('Lo invertido')}</b>
+          <small>
+            {money.priced
+              ? [euros(money.total, 0), money.missing.length > 0 && tn(money.missing.length, '{n} sin precio', '{n} sin precio')].filter(Boolean).join(' · ')
+              : t('Apuntad precios y sabréis cuánto os ha costado')}
+          </small>
+        </span>
+        <span aria-hidden="true">→</span>
+      </Link>
       <div className="library-toolbar">
         <input
           className="input"

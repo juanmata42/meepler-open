@@ -31,3 +31,4 @@
   .journal-log { align-self: flex-start; }
   .journal-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.journal-guest .input { flex: 1; min-width: 0; }

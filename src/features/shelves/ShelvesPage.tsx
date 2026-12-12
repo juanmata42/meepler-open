@@ -17,14 +17,13 @@ import { ShelfSvg } from './ShelfSvg';
 import { groupByWall, roomOf, wallOf, wallsIn } from '../../../shared/wall';
 import { WallView } from './WallView';
 import { useProposalList } from '../proposals/data';
-
-const ACTIVE_KEY = 'meepler.shelf';
+import { loadRemembered, pickShelf, remember } from './remember';
 
 export function ShelvesPage() {
   const { data, gameById } = useStore();
   const toast = useToast();
   const views = useShelfViews();
-  const [activeId, setActiveId] = useState(() => localStorage.getItem(ACTIVE_KEY));
+  const [saved, setSaved] = useState(loadRemembered);
   const [wall, setWall] = useState(false);
   const [pulled, setPulled] = useState<Pulled | null>(null);
   const [landed, setLanded] = useState<string | null>(null);
@@ -32,11 +31,11 @@ export function ShelvesPage() {
   const [opened, setOpened] = useState<{ shelfId: string; col: number; row: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
-  // Por defecto, la que más cajas tiene.
-  const active = views.find((v) => v.shelf.id === activeId) ?? [...views].sort((a, b) => b.count - a.count)[0];
+  // La última vista en la última habitación; si no, la que más cajas tiene.
+  const active = pickShelf(views, saved);
   const choose = (id: string) => {
-    setActiveId(id);
-    localStorage.setItem(ACTIVE_KEY, id);
+    const view = views.find((v) => v.shelf.id === id);
+    if (view) setSaved((current) => remember(current, view.shelf));
   };
 
   useEffect(() => {

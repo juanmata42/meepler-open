@@ -2,7 +2,7 @@
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
 // Cliente tipado de todas las rutas de la API. Usar siempre esto, nunca fetch directo.
 import type {
-  Bootstrap, CreateSessionRequest, DecorZone, DecorZoneInput, ExportData, Game, GameInput, ImportGamesRequest,
+  Bootstrap, CreateSessionRequest, DecorZone, DecorZoneInput, ExportData, Game, GameInput, GuestInput, ImportGamesRequest,
   ImportGamesResponse, OpenSessionResponse, Person, PersonInput, Placement, PlacementsRequest, Play, PlayInput,
   RecommenderWeights, RenameWallRequest, Session, Shelf, ShelfInput, SwipeRequest, WallLayoutRequest, Tag, TagInput, UpdateSessionRequest,
 } from '../../shared/types';
@@ -91,6 +91,11 @@ export const api = {
   people: {
     ...resource<Person, PersonInput>('/people'),
     remove: (key: string, opts?: { force?: boolean }) => del(`/people/${id(key)}${force(opts?.force)}`),
+  },
+  /** Invitados: solo para apuntar partidas. create reutiliza uno con el mismo nombre. */
+  guests: {
+    ...resource<Person, GuestInput>('/guests'),
+    remove: (key: string, opts?: { force?: boolean }) => del(`/guests/${id(key)}${force(opts?.force)}`),
   },
   tags: { ...resource<Tag, TagInput>('/tags'), remove: removable('/tags') },
   shelves: { ...resource<Shelf, ShelfInput>('/shelves'), remove: removable('/shelves') },

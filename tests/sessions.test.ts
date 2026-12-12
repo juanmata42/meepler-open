@@ -5,13 +5,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getPlatformProxy } from 'wrangler';
 import app from '../server/index';
 import migration from '../migrations/0001_init.sql?raw';
+// Invitados (people.guest): las personas de la app se distinguen de ellos.
+import guests from '../migrations/0009_prices_guests_scores.sql?raw';
 import type { Game, OpenSessionResponse, Person, Session, SuggestResponse } from '../shared/types';
 
 let proxy: Awaited<ReturnType<typeof getPlatformProxy<{ DB: D1Database }>>>;
 
 beforeAll(async () => {
   proxy = await getPlatformProxy<{ DB: D1Database }>({ persist: false, envFiles: [] });
-  const statements = migration.replace(/^--.*$/gm, '').split(/;\s*$/m).filter((s) => s.trim());
+  const statements = (migration + guests).replace(/^--.*$/gm, '').split(/;\s*$/m).filter((s) => s.trim());
   await proxy.env.DB.batch(statements.map((s) => proxy.env.DB.prepare(s)));
 }, 60_000);
 afterAll(() => proxy?.dispose());

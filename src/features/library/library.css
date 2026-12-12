@@ -104,3 +104,30 @@ textarea.input { resize: vertical; }
   .library-toolbar .library-sort { grid-column: auto; min-height: 46px; }
   .library-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 }
+
+/* Lo invertido */
+.library-review-cta.is-money { background: var(--surface); }
+.library-price { font-family: var(--font-display); font-size: 22px; }
+.library-money-hero { display: flex; flex-direction: column; gap: 2px; background: var(--die); font-weight: 700; }
+.library-money-hero strong { font-family: var(--font-display); font-size: clamp(40px, 12vw, 64px); line-height: 1.05; }
+.library-money-bar { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr) 8.5ch; align-items: center; gap: 10px; font-weight: 700; font-size: 13px; }
+.library-money-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-money-track { height: 14px; background: var(--bg); border-radius: 4px; }
+.library-money-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.library-money-bar strong { text-align: right; font-variant-numeric: tabular-nums; }
+.library-money-missing { margin: 0; padding-left: 18px; columns: 2; column-gap: 18px; font-size: 14px; }
+.library-money-missing li { break-inside: avoid; overflow: hidden; text-overflow: ellipsis; }
+
+/* Cómo os va */
+.library-record { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.library-record-text { display: flex; flex-direction: column; min-width: 0; font-size: 13px; }
+.library-record-text strong { font-size: 15px; }
+.library-streak { display: inline-flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 120px; }
+.library-streak i { width: 10px; height: 10px; border: 2px solid var(--ink-soft); border-radius: 50%; }
+.library-chart { margin: 0; }
+.library-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.library-chart-axis { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.4; }
+.library-chart figcaption { font-size: 12px; margin-top: 4px; }
+.library-chart-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; font-weight: 700; margin-top: 6px; }
+.library-chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.library-chart-legend i { width: 10px; height: 10px; border-radius: 50%; }

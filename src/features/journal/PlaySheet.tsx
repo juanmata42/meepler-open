@@ -37,12 +37,12 @@ const WHO_KEY = 'meepler.lastPlayers';
 type Result = string;
 
 function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: () => void }) {
-  const { data, gameById } = useStore();
+  const { data, gameById, playerById } = useStore();
   const { run, busy } = useAction();
   const [gameId, setGameId] = useState(play?.gameId ?? initialGame ?? null);
   const [personIds, setPersonIds] = useState<string[]>(() => {
     if (play) return play.personIds;
-    const last = (localStorage.getItem(WHO_KEY)?.split(',') ?? []).filter((id) => data.people.some((p) => p.id === id));
+    const last = (localStorage.getItem(WHO_KEY)?.split(',') ?? []).filter((id) => playerById.has(id));
     return last.length ? last : data.people.slice(0, 2).map((p) => p.id);
   });
   const [result, setResult] = useState<Result>(
@@ -55,6 +55,10 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
     teardownMin: String(play?.teardownMin ?? ''),
   });
   const [notes, setNotes] = useState(play?.notes ?? '');
+  const [scores, setScores] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(play?.scores ?? {}).map(([id, n]) => [id, String(n)])),
+  );
+  const [guestName, setGuestName] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [confirming, setConfirming] = useState(false);
 
@@ -86,6 +90,16 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
     if (result === id && !next.includes(id)) setResult('none');
   }
 
+  async function addGuest() {
+    const name = guestName?.trim();
+    if (!name) return setGuestName(null);
+    let id = '';
+    if (await run(async () => void (id = (await api.guests.create({ name })).id))) {
+      if (!personIds.includes(id)) setPersonIds([...personIds, id]);
+      setGuestName(null);
+    }
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault();
     const coop = game!.cooperative;
@@ -100,6 +114,8 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
       playMin: minutes(times.playMin),
       teardownMin: minutes(times.teardownMin),
       notes: notes.trim() || null,
+      // Vacío: sin puntos.
+      scores: Object.fromEntries(personIds.map((id) => [id, scores[id]?.trim() ? Number(scores[id]) : null])),
     };
     const ok = await run(
       () => (play ? api.plays.update(play.id, input) : api.plays.create(input)),
@@ -113,7 +129,9 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
     onDone();
   }
 
-  const players = data.people.filter((p) => personIds.includes(p.id));
+  const players = personIds.flatMap((id) => playerById.get(id) ?? []);
+  // Invitados: los que juegan esta, y luego el resto por nombre.
+  const guests = [...(data.guests ?? [])].sort((a, b) => Number(personIds.includes(b.id)) - Number(personIds.includes(a.id)));
   const days: Array<readonly [string, string]> = [[localDay(), t('Hoy')], [localDay(1), t('Ayer')]];
 
   return (
@@ -126,12 +144,34 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
 
       <h3>{t('Quién juega')}</h3>
       <div className="row">
-        {data.people.map((p) => (
+        {[...data.people, ...guests].map((p) => (
           <Chip key={p.id} selected={personIds.includes(p.id)} onClick={() => togglePerson(p.id)}>
             <Avatar person={p} size={22} /> {p.name}
           </Chip>
         ))}
+        {guestName === null && <Chip onClick={() => setGuestName('')}>{t('+ Invitado')}</Chip>}
       </div>
+      {guestName !== null && (
+        <div className="row journal-guest">
+          <input
+            className="input"
+            autoFocus
+            maxLength={40}
+            placeholder={t('Nombre del invitado')}
+            aria-label={t('Nombre del invitado')}
+            value={guestName}
+            onChange={(e) => setGuestName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void addGuest();
+              }
+              if (e.key === 'Escape') setGuestName(null);
+            }}
+          />
+          <Button size="sm" disabled={busy} onClick={() => void addGuest()}>{t('Añadir')}</Button>
+        </div>
+      )}
 
       <h3>{game.cooperative ? t('¿Cómo ha ido?') : t('¿Quién ha ganado?')}</h3>
       <Choice
@@ -150,6 +190,27 @@ function PlayForm({ play, gameId: initialGame, onDone }: PlayTarget & { onDone: 
         <Choice label={t('Cuándo')} value={playedOn} options={days} onChange={setPlayedOn} />
         <input className="input journal-date" type="date" aria-label={t('Fecha')} required max={localDay()} value={playedOn} onChange={(e) => setPlayedOn(e.target.value)} />
       </div>
+
+      {players.length > 0 && (
+        <details className="library-details" open={Object.keys(play?.scores ?? {}).length ? true : undefined}>
+          <summary>{t('Puntos (opcional)')}</summary>
+          <div className="library-fields">
+            {players.map((p) => (
+              <label key={p.id} className="field">
+                {p.name}
+                <input
+                  className="input"
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  value={scores[p.id] ?? ''}
+                  onChange={(e) => setScores({ ...scores, [p.id]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+        </details>
+      )}
 
       <details className="library-details" open={play ? true : undefined}>
         <summary>{t('Tiempos reales y notas (opcional)')}</summary>

@@ -9,7 +9,7 @@ import { Choice } from '../library/common';
 import { lastPlayedText, shortDate } from '../library/format';
 import { PlayList } from './PlayList';
 import { PlaySheet, type PlayTarget } from './PlaySheet';
-import { DUSTY_DAYS, dustyGames, playStats, suggestions } from './stats';
+import { companions, DUSTY_DAYS, dustyGames, playStats, suggestions } from './stats';
 import { usePlays } from './usePlays';
 import { t, tn } from '../../i18n';
 
@@ -114,8 +114,9 @@ function Bar({ label, value, max, color = 'var(--grape)' }: { label: ReactNode; 
 }
 
 function Stats({ plays }: { plays: Play[] }) {
-  const { data, gameById } = useStore();
-  const stats = playStats(plays, gameById, data.people);
+  const { data, gameById, playerById, me } = useStore();
+  const stats = playStats(plays, gameById, data.people, data.guests ?? []);
+  const together = companions(plays, gameById, me.id, playerById);
   const maxWins = Math.max(...stats.wins.map((w) => w.count));
   const maxMonth = Math.max(...stats.months.map((m) => m.count));
 
@@ -143,6 +144,17 @@ function Stats({ plays }: { plays: Play[] }) {
           <p className="muted">{t('En cooperativo habéis ganado {won} de {total}.', { won: stats.coopWon, total: stats.coopTotal })}</p>
         )}
       </Card>
+      {together.length > 0 && (
+        <Card className="stack">
+          <h2>{t('Con quién juegas')}</h2>
+          <p className="muted">
+            {tn(together.length, '{name} ha jugado con {n} persona distinta.', '{name} ha jugado con {n} personas distintas.', { name: me.name })}
+          </p>
+          {together.map(({ person, plays: count }) => (
+            <Bar key={person.id} label={<><Avatar person={person} size={24} /> {person.name}</>} value={count} max={together[0]!.plays} color={person.color} />
+          ))}
+        </Card>
+      )}
       <Card className="stack">
         <h2>{t('Los más jugados')}</h2>
         {stats.top.map(({ game, count }) => (

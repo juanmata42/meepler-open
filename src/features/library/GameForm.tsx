@@ -2,24 +2,25 @@
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { PLAYED_OPTIONS } from '../../../shared/played';
-import type { Game, GameInput, GameShape, ItemKind, PlayedStatus } from '../../../shared/types';
+import type { Game, GameInput, GameShape, ItemKind, PlayedStatus, PriceType } from '../../../shared/types';
 import { useStore } from '../../lib/store';
 import { Button, Chip, GameBox } from '../../ui';
 import { locale, t } from '../../i18n';
 import { ts } from '../../i18n/server';
+import { PRICE_TYPES } from './money';
 
 const collator = new Intl.Collator(locale);
 
-export type Section = 'basic' | 'times' | 'box' | 'extra';
+export type Section = 'basic' | 'times' | 'box' | 'extra' | 'price';
 
 type NumberKey =
   | 'minPlayers' | 'maxPlayers' | 'bestPlayers' | 'minAge' | 'complexity' | 'year' | 'bggId'
-  | 'setupMin' | 'playMin' | 'teardownMin' | 'boxWCm' | 'boxHCm' | 'boxDCm';
+  | 'setupMin' | 'playMin' | 'teardownMin' | 'boxWCm' | 'boxHCm' | 'boxDCm' | 'priceEur';
 type TextKey = 'name' | 'family' | 'imageUrl' | 'description' | 'contents' | 'notes' | 'colorPrimary' | 'colorSecondary';
 
 const NUMBERS: NumberKey[] = [
   'minPlayers', 'maxPlayers', 'bestPlayers', 'minAge', 'complexity', 'year', 'bggId',
-  'setupMin', 'playMin', 'teardownMin', 'boxWCm', 'boxHCm', 'boxDCm',
+  'setupMin', 'playMin', 'teardownMin', 'boxWCm', 'boxHCm', 'boxDCm', 'priceEur',
 ];
 const TEXTS: TextKey[] = ['name', 'family', 'imageUrl', 'description', 'contents', 'notes', 'colorPrimary', 'colorSecondary'];
 
@@ -66,6 +67,7 @@ export function GameForm({ game, section, submit, busy, onSubmit }: Props) {
   const [isExpansion, setExpansion] = useState(game?.isExpansion ?? false);
   const [baseGameId, setBaseGameId] = useState(game?.baseGameId ?? '');
   const [playedStatus, setPlayedStatus] = useState<PlayedStatus | null>(game?.playedStatus ?? null);
+  const [priceType, setPriceType] = useState<PriceType>(game?.priceType ?? 'current');
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [newTag, setNewTag] = useState('');
   const { data } = useStore();
@@ -79,6 +81,8 @@ export function GameForm({ game, section, submit, busy, onSubmit }: Props) {
     };
     for (const key of NUMBERS) input[key] = values[key].trim() === '' ? null : Number(values[key]);
     for (const key of TEXTS) input[key] = values[key].trim() || null;
+    // Sin precio no hay tipo de precio.
+    input.priceType = input.priceEur === null ? null : priceType;
     // Al editar solo se envía lo que cambia, para no pisar lo que se haya tocado desde otro móvil.
     const changed = Object.entries(input).filter(([key, value]) =>
       // Datos guardados en el móvil de antes de las expansiones no traen esos campos.
@@ -282,7 +286,22 @@ export function GameForm({ game, section, submit, busy, onSubmit }: Props) {
     </label>
   );
 
+  const price = (
+    <>
+      <div className="library-fields library-fields-2">
+        {number('priceEur', t('Precio (€)'), { max: 1_000_000, step: 'any' })}
+      </div>
+      <div className="row" role="group" aria-label={t('Tipo de precio')}>
+        {PRICE_TYPES.map(([key, label]) => (
+          <Chip key={key} selected={priceType === key} onClick={() => setPriceType(key)}>{label}</Chip>
+        ))}
+      </div>
+      <p className="muted">{t('Lo que cuesta ahora, el precio de salida o uno a ojo. Sale en «Lo invertido».')}</p>
+    </>
+  );
+
   const parts: Record<Section, ReactNode> = {
+    price,
     basic: (
       <>
         {nameField}
@@ -324,6 +343,8 @@ export function GameForm({ game, section, submit, busy, onSubmit }: Props) {
       {measures}
       {description}
       {!isExpansion && !book && played}
+      <h3>{t('Precio')}</h3>
+      {price}
       <h3>{t('Jugadores')}</h3>
       {players}
       <h3>{t('Tiempos (minutos)')}</h3>

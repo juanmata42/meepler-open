@@ -13,6 +13,8 @@ import { t } from '../i18n';
 export interface Store {
   data: Bootstrap;
   gameById: Map<string, Game>;
+  /** Personas e invitados, para mostrar quién jugó cada partida. */
+  playerById: Map<string, Person>;
   /** Recarga /bootstrap. Llamar tras cualquier cambio en el servidor. */
   refresh: () => Promise<void>;
   /** Cambio local inmediato (optimista); el siguiente refresh manda. */
@@ -75,12 +77,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const me = data?.people.find((p) => p.id === meId);
   const gameById = useMemo(() => new Map(data?.games.map((g) => [g.id, g])), [data?.games]);
+  const playerById = useMemo(
+    // Datos guardados de antes de los invitados no traen guests.
+    () => new Map([...(data?.people ?? []), ...(data?.guests ?? [])].map((p) => [p.id, p])),
+    [data?.people, data?.guests],
+  );
   const store = useMemo<Store | null>(
     () =>
       data && me
         ? {
             data,
             gameById,
+            playerById,
             refresh,
             setData: (change) => setState((d) => d && change(d)),
             me,
@@ -88,7 +96,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             pickMe: () => setPicking(true),
           }
         : null,
-    [data, me, gameById, refresh, setMe],
+    [data, me, gameById, playerById, refresh, setMe],
   );
 
   if (error?.status === 401) return <AccessGate onSubmit={refresh} />;

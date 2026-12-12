@@ -15,6 +15,9 @@ import { Choice, ConfirmSheet, useAction } from './common';
 import { lastPlayedText, playersText } from './format';
 import { GameForm, SHAPES, type Section } from './GameForm';
 import { TagsEditor } from './TagsEditor';
+import { GameRecord } from './GameRecord';
+import { euros, PRICE_TYPES } from './money';
+import { gameRecord } from '../journal/stats';
 import { locale, t } from '../../i18n';
 import { ts } from '../../i18n/server';
 
@@ -23,6 +26,7 @@ const SECTION_TITLE: Record<Section, string> = {
   times: t('Tiempos'),
   box: t('Forma, medidas, color y carátula'),
   extra: t('Notas'),
+  price: t('Precio'),
 };
 
 export function GamePage() {
@@ -160,6 +164,16 @@ function GameSheet({ game }: { game: Game }) {
               {[players ?? t('Jugadores sin registrar'), game.cooperative ? t('cooperativo') : t('competitivo')].join(', ')}
             </p>
           </Block>
+          <Block title={t('Precio')} onEdit={() => setEditing('price')}>
+            {game.priceEur === null ? (
+              <p className="muted">{t('Sin precio: no cuenta en «Lo invertido».')}</p>
+            ) : (
+              <p>
+                <strong className="library-price">{euros(game.priceEur)}</strong>{' '}
+                {game.priceType && <span className="muted">{PRICE_TYPES.find(([key]) => key === game.priceType)![1]}</span>}
+              </p>
+            )}
+          </Block>
           <Block title={t('Notas')} onEdit={() => setEditing('extra')}>
             {game.description && <p>{game.description}</p>}
             {game.notes ? <p>{game.notes}</p> : !game.description && <p className="muted">{t('Nada apuntado.')}</p>}
@@ -227,6 +241,12 @@ function GameSheet({ game }: { game: Game }) {
               {game.imageUrl ? <>{t('Carátula:')} <a href={game.imageUrl} target="_blank" rel="noreferrer">{game.imageUrl}</a></> : t('Sin carátula: se ve la caja de color.')}
             </p>
           </Block>
+
+          {plays && gameRecord(plays) && (
+            <Block title={t('Cómo os va')}>
+              <GameRecord plays={plays} />
+            </Block>
+          )}
 
           <Block title={t('Partidas ({n})', { n: game.playCount })}>
             {!plays ? (

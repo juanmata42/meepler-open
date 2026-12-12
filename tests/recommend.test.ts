@@ -11,7 +11,7 @@ const eva: Person = { id: 'eva', name: 'Eva', color: '#111' };
 const game = (id: string, extra: Partial<Game> = {}): Game => ({
   id, name: id, bggId: null, year: null, imageUrl: null, minPlayers: 2, maxPlayers: 4, bestPlayers: null, minAge: null,
   complexity: 2, setupMin: 5, playMin: 30, teardownMin: 5, cooperative: false, boxWCm: null, boxHCm: null, boxDCm: null,
-  colorPrimary: null, colorSecondary: null, description: null, notes: null, archived: false, shape: 'box', homemade: false, contents: null, isExpansion: false, baseGameId: null, family: null, playedStatus: null, kind: 'game', createdAt: '', updatedAt: '',
+  colorPrimary: null, colorSecondary: null, description: null, notes: null, archived: false, shape: 'box', homemade: false, contents: null, isExpansion: false, baseGameId: null, family: null, playedStatus: null, kind: 'game', priceEur: null, priceType: null, createdAt: '', updatedAt: '',
   tagIds: [], ratings: [], placement: null, lastPlayedOn: '2026-12-12', playCount: 1,
   ...extra,
 });

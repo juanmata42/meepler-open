@@ -35,6 +35,9 @@ export type PlayedStatus = 'never' | 'long_ago' | 'last_year';
 /** 'game': juego de mesa. 'book': libro (manual de rol, libro de arte): ocupa sitio y se busca, pero no se propone para jugar. */
 export type ItemKind = 'game' | 'book';
 
+/** De dónde sale un precio: lo que cuesta ahora, el de salida o uno a ojo. */
+export type PriceType = 'current' | 'launch' | 'estimated';
+
 /** 'box': caja normal; 'chest': baúl; 'tower': torre (un Jenga); 'bag': bolsa; 'loose': suelto. */
 export type GameShape = 'box' | 'chest' | 'tower' | 'bag' | 'loose';
 
@@ -76,6 +79,9 @@ export interface GameData {
   kind: ItemKind;
   /** "¿Habéis jugado?" al revisar el catálogo; null, sin revisar. Una partida apuntada manda sobre esto. */
   playedStatus: PlayedStatus | null;
+  /** Precio en euros; null, sin precio. */
+  priceEur: number | null;
+  priceType: PriceType | null;
 }
 /** Al crear solo es obligatorio el nombre; al actualizar se cambia solo lo enviado. */
 export type GameInput = Partial<GameData>;
@@ -274,12 +280,23 @@ export interface Play {
   teardownMin: number | null;
   personIds: string[];
   winnerPersonId: string | null;
+  /** Puntos por jugador (solo los apuntados; muchos juegos no tienen). */
+  scores: Record<string, number>;
   /** Solo cooperativos: ¿ganó el grupo? */
   coopWon: boolean | null;
   notes: string | null;
 }
-/** Al crear son obligatorios gameId y personIds. playedOn por defecto: hoy (UTC). */
-export type PlayInput = Partial<Omit<Play, 'id'>>;
+/**
+ * Al crear son obligatorios gameId y personIds (personas o invitados). playedOn por defecto: hoy (UTC).
+ * scores: puntos por jugador; null o sin entrada, sin puntos. Al editar sustituye a los anteriores.
+ */
+export type PlayInput = Partial<Omit<Play, 'id' | 'scores'>> & { scores?: Record<string, number | null> };
+
+/** POST /guests: si ya hay un invitado con ese nombre, devuelve ese. El color es opcional. */
+export interface GuestInput {
+  name: string;
+  color?: string;
+}
 
 export interface SessionFilters {
   /** Imprescindibles. Por defecto, players = número de participantes. */
@@ -395,7 +412,10 @@ export interface RecommenderWeights {
 }
 
 export interface Bootstrap {
+  /** Quienes usan la app (como mucho 4). */
   people: Person[];
+  /** Invitados: solo para apuntar partidas y en las estadísticas. */
+  guests: Person[];
   games: Game[];
   tags: Tag[];
   shelves: Shelf[];

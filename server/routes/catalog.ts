@@ -1,10 +1,10 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
-// Personas, etiquetas y ubicaciones.
+// Personas, invitados, etiquetas y ubicaciones.
 import { Hono } from 'hono';
 import type { Orientation, TagKind } from '../../shared/types';
 import {
-  all, getPeople, getShelves, getTags, insertMany, mustAllExist, mustExist, newId, run, toPerson, toPlacement, toTag,
+  all, getGuests, getPeople, getShelves, getTags, insertMany, mustAllExist, mustExist, newId, run, toPerson, toPlacement, toTag,
   update, type Row,
 } from '../db';
 import { readBody, type AppEnv } from '../env';
@@ -40,6 +40,45 @@ export const people = new Hono<AppEnv>()
     )
       .bind(id)
       .first();
+    if (history && c.req.query('force') !== 'true') fail(409, 'Tiene historial: borra con ?force=true');
+    await c.env.DB.prepare('DELETE FROM people WHERE id = ?').bind(id).run();
+    return c.body(null, 204);
+  });
+
+// Colores de los invitados, por turnos.
+const GUEST_COLORS = ['#8d99ae', '#e9a23b', '#2a9d8f', '#c06c84', '#6c757d', '#7f5539', '#577590', '#90be6d'];
+
+async function mustBeGuest(db: D1Database, id: string) {
+  const row = await db.prepare('SELECT * FROM people WHERE id = ? AND guest = 1').bind(id).first<Row>();
+  return row ?? fail(404, `No existe: guests/${id}`);
+}
+
+/** Invitados: juegan y salen en las estadísticas, pero no usan la app. */
+export const guests = new Hono<AppEnv>()
+  .get('/', async (c) => c.json(await getGuests(c.env.DB)))
+  // Si ya hay uno con ese nombre, se reutiliza.
+  .post('/', async (c) => {
+    const db = c.env.DB;
+    const { name, color } = personBody(await readBody(c), 'body');
+    if (!name) fail(400, 'name: obligatorio');
+    const same = await db.prepare('SELECT * FROM people WHERE guest = 1 AND name = ? COLLATE NOCASE').bind(name).first<Row>();
+    if (same) return c.json(toPerson(same));
+    const count = (await getGuests(db)).length;
+    const row = { id: newId(), name, color: color ?? GUEST_COLORS[count % GUEST_COLORS.length]!, guest: 1 };
+    await run(db, insertMany(db, 'people', [row]));
+    return c.json(toPerson(row), 201);
+  })
+  .on(['PUT', 'PATCH'], '/:id', async (c) => {
+    const id = c.req.param('id')!;
+    await mustBeGuest(c.env.DB, id);
+    await run(c.env.DB, update(c.env.DB, 'people', id, personBody(await readBody(c), 'body')));
+    return c.json(toPerson(await mustBeGuest(c.env.DB, id)));
+  })
+  // Con partidas apuntadas hay que pedirlo con ?force=true: desaparece de ellas.
+  .delete('/:id', async (c) => {
+    const id = c.req.param('id');
+    await mustBeGuest(c.env.DB, id);
+    const history = await c.env.DB.prepare('SELECT 1 AS x FROM play_people WHERE person_id = ?').bind(id).first();
     if (history && c.req.query('force') !== 'true') fail(409, 'Tiene historial: borra con ?force=true');
     await c.env.DB.prepare('DELETE FROM people WHERE id = ?').bind(id).run();
     return c.body(null, 204);
