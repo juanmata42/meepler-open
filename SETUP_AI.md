@@ -26,10 +26,11 @@ Attribution rule: see [AGENTS.md](AGENTS.md).
 1. Which language do you want? (es, en, fr, it, pt, de, el, zh, ja, qya, sjn, tlh; each device can change it)
 2. Who plays? 1 to 4 names, and a favourite colour for each.
 3. Where should your data live?
-   - **A. On your own computer** (most private). Phones reach it through Tailscale, at home or away. The
+   - **A. In your own free Cloudflare account** (recommended: online all the time, even with your computer
+     off, and nothing to install on the phones).
+   - **B. On your own computer** (most private). Phones reach it through Tailscale, at home or away. The
      computer must be on and awake when you use the app.
-   - **B. In your own free Cloudflare account** (online all the time, even with your computer off).
-   - If unsure, explain both in two sentences and suggest A if a computer is usually on, otherwise B.
+   - If unsure, explain both in two sentences and suggest A. Suggest B if they want the data to stay at home.
 4. Which computer is it (Windows, Mac, Linux) and which phones (iPhone, Android)?
 5. Do you want an access code for the household? (recommended; offer to invent one)
 6. What are your shelves? For each: IKEA Kallax (how many columns and rows) or another piece (width and
@@ -50,7 +51,17 @@ npm install
 npm test
 ```
 
-## 3A. App and database on their computer
+## 3A. Recommended: their own free Cloudflare account
+
+```
+node scripts/setup.mjs --cloud --code "<access code>"
+```
+
+The user creates a free Cloudflare account and signs in when the browser opens. The script creates their D1
+database, deploys the app and prints its address. Keep their edited `wrangler.jsonc` to themselves.
+The address is reachable from the internet, so always set an access code. Tailscale is not needed.
+
+## 3B. Alternative: app and database on their computer
 
 1. If they want an access code, create `.dev.vars` containing `ACCESS_CODE=their-code` (never commit it).
 2. Start it and keep it running: `npm run home` (builds, updates the database and serves
@@ -75,15 +86,6 @@ npm test
 
 This uses Cloudflare's local runtime; no Cloudflare account is needed. It is meant for a household, not for
 public traffic.
-
-## 3B. Their own Cloudflare account
-
-```
-node scripts/setup.mjs --cloud --code "<access code>"
-```
-
-The user creates a free Cloudflare account and signs in when the browser opens. The script creates their D1
-database, deploys the app and prints its address. Keep their edited `wrangler.jsonc` to themselves.
 
 Moving from A to B (or back) is possible with `wrangler d1 export` and `wrangler d1 execute`: back up first and
 compare the number of games before and after.

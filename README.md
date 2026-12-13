@@ -6,7 +6,7 @@
 Meepler is a free, self-hosted PWA for your board game shelf: see your games where they really are
 (IKEA Kallax and custom shelves drawn to scale), decide what to play tonight (by mood, or by swiping
 together until there is a match), log plays and ratings, and get guided shelf reorganisations. It runs
-on your computer and, for free, on Cloudflare Workers + D1.
+for free on Cloudflare Workers + D1, or on your computer.
 
 **Website:** https://juanmata42.github.io/meepler-open/
 
@@ -46,12 +46,12 @@ the change. The one thing that stays is the small credit to the authors.
 
 ## Where your data can live
 
-| | On your computer | In your own Cloudflare account |
+| | In your own Cloudflare account (recommended) | On your computer |
 |---|---|---|
-| Database | A file on your computer | Your own D1 database |
-| Phone access | [Tailscale](https://tailscale.com/), at home and away | Any browser |
-| Computer must be on | Yes | No |
-| Accounts needed | Tailscale | Cloudflare |
+| Database | Your own D1 database | A file on your computer |
+| Phone access | Any browser | [Tailscale](https://tailscale.com/), at home and away |
+| Computer must be on | No | Yes |
+| Accounts needed | Cloudflare | Tailscale |
 
 Both have free options for household use (check their current terms). The app itself has no AI and needs no
 API key.

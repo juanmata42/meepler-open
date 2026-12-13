@@ -26,7 +26,7 @@
  "f6t": "Mach es zu deinem",
  "f6": "Eigener Name, eigenes Logo, eigene Farben und Funktionen. Nur zu.",
  "dataTitle": "Deine Daten gehören dir",
- "data": "Die Datenbank liegt auf deinem Computer, mit Tailscale überall vom Handy erreichbar, oder in deinem eigenen kostenlosen Cloudflare-Konto. Die Autoren haben keinen Server und keinen Zugriff. Was deine KI liest, um dir zu helfen, etwa Fotos, wird von deren Anbieter verarbeitet.",
+ "data": "Die Datenbank liegt in deinem eigenen kostenlosen Cloudflare-Konto (empfohlen) oder, wenn du sie lieber zu Hause behältst, auf deinem Computer, mit Tailscale vom Handy erreichbar. Die Autoren haben keinen Server und keinen Zugriff. Was deine KI liest, um dir zu helfen, etwa Fotos, wird von deren Anbieter verarbeitet.",
  "stepsTitle": "So funktioniert es",
  "s1": "Füge den Prompt in deinen KI-Assistenten ein.",
  "s2": "Beantworte ein paar Fragen: Sprache, Spieler, Regale und wo deine Daten liegen sollen.",

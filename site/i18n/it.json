@@ -26,7 +26,7 @@
  "f6t": "Fallo tuo",
  "f6": "Il tuo nome, logo, colori e funzioni. Fai pure.",
  "dataTitle": "I tuoi dati sono tuoi",
- "data": "Il database sta sul tuo computer, raggiungibile dal telefono ovunque con Tailscale, oppure nel tuo account Cloudflare gratuito. Gli autori non hanno alcun server né accesso. Ciò che la tua IA legge per aiutarti, come le foto, viene elaborato dal suo fornitore.",
+ "data": "Il database sta nel tuo account Cloudflare gratuito (consigliato) oppure, se preferisci tenerlo in casa, sul tuo computer, raggiungibile dal telefono con Tailscale. Gli autori non hanno alcun server né accesso. Ciò che la tua IA legge per aiutarti, come le foto, viene elaborato dal suo fornitore.",
  "stepsTitle": "Come funziona",
  "s1": "Incolla il prompt nel tuo assistente IA.",
  "s2": "Rispondi a poche domande: lingua, giocatori, scaffali e dove conservare i dati.",

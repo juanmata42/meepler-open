@@ -26,7 +26,7 @@
  "f6t": "Make it yours",
  "f6": "Your own name, logo, colours and features. Please do.",
  "dataTitle": "Your data is yours",
- "data": "The database lives on your computer, reachable from your phone anywhere with Tailscale, or in your own free Cloudflare account. The authors have no server and no access. What your AI reads to help you, such as photos, is processed by its provider.",
+ "data": "The database lives in your own free Cloudflare account (recommended) or, if you prefer to keep it at home, on your computer, reachable from your phone with Tailscale. The authors have no server and no access. What your AI reads to help you, such as photos, is processed by its provider.",
  "stepsTitle": "How it works",
  "s1": "Paste the prompt into your AI assistant.",
  "s2": "Answer a few questions: language, players, shelves and where to keep your data.",
