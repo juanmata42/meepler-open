@@ -288,3 +288,8 @@
 .play-match .play-chosen { gap: 12px; }
 .play-match .card { box-shadow: var(--shadow); }
 .play-match-back { margin-top: 6px; font-weight: 800; }
+
+/* Modal de sesión abierta y "última vez" en la tarjeta. */
+.play-alert { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-weight: 700; }
+.play-alert-warn { padding: 8px 12px; background: var(--warn-bg); border: var(--line); border-radius: var(--radius-sm); font-weight: 700; text-align: center; }
+.play-last { align-self: flex-start; padding: 4px 12px; background: var(--die); border: 1.5px solid var(--ink); border-radius: 999px; font-size: 13px; font-weight: 800; }

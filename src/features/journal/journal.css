@@ -28,7 +28,23 @@
 .journal-bar strong { text-align: right; }
 
 @media (min-width: 900px) {
-  .journal-log { align-self: flex-start; }
+  .journal-actions { flex-direction: row; }
   .journal-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .journal-guest .input { flex: 1; min-width: 0; }
+
+.journal-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* "Quién empieza": pantalla entera; los toques no desplazan ni hacen zoom. */
+.first-player { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: var(--ink); color: var(--on-ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.first-player-text { position: absolute; top: calc(48px + env(safe-area-inset-top, 0px)); left: 20px; right: 20px; text-align: center; pointer-events: none; }
+.first-player-text h2 { font-size: 30px; }
+.first-player-actions { position: absolute; bottom: calc(24px + var(--safe-bottom)); left: 0; right: 0; display: flex; justify-content: center; gap: 12px; }
+.first-player-actions .btn { color: var(--ink); }
+.first-finger { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; pointer-events: none; animation: first-in 0.2s ease-out; }
+.first-finger::after { content: ''; position: absolute; inset: -14px; border: 5px solid currentColor; border-radius: 50%; }
+.first-finger.is-waiting { animation: first-wait 0.6s ease-in-out infinite alternate; }
+.first-finger.is-winner { animation: first-win 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) forwards; }
+@keyframes first-in { from { transform: scale(0.3); } }
+@keyframes first-wait { to { transform: scale(1.15); } }
+@keyframes first-win { to { transform: scale(1.7); } }

@@ -68,6 +68,8 @@ function page(lang, t) {
   const root = lang === 'en' ? './' : '../';
   const video = videos[lang] || videos.en;
   const conlang = Boolean(NATIVE[lang]);
+  // Player in the page's language; the Spanish page also asks for Spanish subtitles (shown if the video has them).
+  const player = new URLSearchParams({ rel: '0', ...(!conlang && { hl: lang }), ...(lang === 'es' && { cc_load_policy: '1', cc_lang_pref: 'es' }) });
   // Visible text: on constructed-language pages, Latin (for search engines and screen readers) plus the native alphabet.
   const T = (text) => (conlang ? `<span class="l">${esc(text)}</span><span class="n" aria-hidden="true">${nativeHtml(lang, text)}</span>` : esc(text));
   const promptBox = (id, text) => `<div class="prompt-box"><pre id="${id}" lang="en" translate="no">${esc(text)}</pre><button type="button" class="btn btn-tomato copy" data-copy="${id}"><span class="idle">${T(t.ctaPrompt)}</span><span class="done" aria-live="polite">${T(t.copied)}</span></button></div>`;
@@ -146,7 +148,7 @@ ${icon('update', 'icon icon-big icon-hide')}
 <div class="card card-tilt">${promptBox('setup', t.prompt)}</div>
 </div>
 </section>
-${video ? `\n<section class="wrap section"><h2 class="title">${T(t.videoTitle)}</h2><iframe class="video" src="https://www.youtube-nocookie.com/embed/${video}" title="${esc(t.videoTitle)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></section>\n` : ''}
+${video ? `\n<section class="wrap section"><h2 class="title">${T(t.videoTitle)}</h2><iframe class="video" src="https://www.youtube-nocookie.com/embed/${video}?${esc(String(player))}" referrerpolicy="strict-origin-when-cross-origin" title="${esc(t.videoTitle)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></section>\n` : ''}
 <section class="wrap section">
 <h2 class="title"><span class="title-mark">${die(4, '#ffc93c')}</span>${T(t.stepsTitle)}</h2>
 <ol class="steps">${[1, 2, 3, 4].map((n) => `<li class="step step-${n}">${die(n, ['#ff5a3c', '#ffc93c', '#2bd4a4', '#c9beff'][n - 1], 'step-die')}<span class="step-num" aria-hidden="true">${n}</span><p>${T(t[`s${n}`])}</p></li>`).join('')}</ol>

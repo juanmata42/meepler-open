@@ -16,6 +16,9 @@ const PAD = 6;
 const TourContext = createContext<() => void>(() => {});
 /** Empieza la visita (desde Ajustes). */
 export const useStartTour = () => useContext(TourContext);
+const TouringContext = createContext(false);
+/** Con la visita en marcha no se abren otros avisos encima. */
+export const useTouring = () => useContext(TouringContext);
 
 export function TourProvider({ children }: { children: ReactNode }) {
   const { limited } = useStore();
@@ -33,6 +36,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   return (
     <TourContext.Provider value={start}>
+    <TouringContext.Provider value={!limited && step !== null}>
       {children}
       {!limited && step === null && offer && (
         <div className="tour-offer card" role="dialog" aria-label={t('Visita guiada')}>
@@ -52,6 +56,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
           onSkip={() => finish('skipped')}
         />
       )}
+    </TouringContext.Provider>
     </TourContext.Provider>
   );
 }

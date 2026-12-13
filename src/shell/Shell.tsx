@@ -1,6 +1,7 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
 import { matchPath, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { OpenSessionAlert } from '../features/play/OpenSessionAlert';
 import { TourProvider } from '../features/tour/Tour';
 import { useStore } from '../lib/store';
 import { Button } from '../ui';
@@ -52,6 +53,7 @@ export function Shell() {
         </main>
         <ScrollRestoration />
       </div>
+      <OpenSessionAlert />
       </TourProvider>
     </ToastProvider>
   );

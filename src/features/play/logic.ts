@@ -1,7 +1,6 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
 // Lógica de "Jugar" sin React: respuestas a las preguntas, filtros, textos de tiempo y ubicación.
-import { playedKind } from '../../../shared/played';
 import { passesFilters, totalMinutes } from '../../../shared/recommend';
 import type { Game, Person, SessionFilters, Shelf, Tag } from '../../../shared/types';
 import { t } from '../../i18n';
@@ -155,22 +154,6 @@ export function formatMinutes(min: number): string {
 
 export function gameMinutes(game: Game): number | null {
   return totalMinutes(game);
-}
-
-export function daysSince(day: string | null, now = new Date()): number | null {
-  if (!day) return null;
-  return Math.max(0, Math.floor((now.getTime() - Date.parse(day)) / 86_400_000));
-}
-
-/** "No jugáis desde hace 47 días", o null si se jugó hace poco. Sin partidas, lo respondido al revisar. */
-export function staleText(game: Game, now = new Date()): string | null {
-  const kind = playedKind(game);
-  if (kind === 'never') return t('Todavía sin estrenar');
-  if (kind === 'last_year') return t('Jugado este último año, sin partidas apuntadas');
-  if (kind === 'long_ago') return t('No jugáis desde hace más de un año');
-  const days = daysSince(game.lastPlayedOn, now)!;
-  if (days < 7) return null;
-  return t('No jugáis desde hace {days} días', { days });
 }
 
 export function playersText(game: Game): string | null {

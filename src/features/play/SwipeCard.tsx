@@ -7,8 +7,8 @@ import type { DeckCard, Game, Person } from '../../../shared/types';
 import { playSound } from '../../lib/sound';
 import { useStore } from '../../lib/store';
 import { Chip } from '../../ui';
-import { complexityText, gameTags, playersText, staleText } from './logic';
-import { GameFace, PlayTimeBar } from './parts';
+import { complexityText, gameTags, playersText } from './logic';
+import { GameFace, lastTimeText, PlayTimeBar } from './parts';
 import { locale, t } from '../../i18n';
 import { ts } from '../../i18n/server';
 
@@ -56,7 +56,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard({
   const myRating = game.ratings.find((r) => r.personId === person.id)?.rating;
   const meta = [playersText(game), complexityText(game.complexity), game.cooperative ? t('Cooperativo') : null].filter(Boolean) as string[];
   // A un invitado no se le cuenta cuándo jugasteis.
-  const stale = limited ? null : staleText(game);
+  const lastTime = limited ? null : lastTimeText(game);
   // Razones sin las que hablan de otras personas: los votos y gustos de los demás no se enseñan.
   const others = data.people.filter((p) => p.id !== person.id).map((p) => p.name);
   const reasons = card.reasons
@@ -81,6 +81,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard({
       <motion.span className="play-stamp play-stamp-no" style={{ opacity: no }} aria-hidden="true">{t('HOY NO')}</motion.span>
       <GameFace game={game} className="play-face-swipe" />
       <div className="play-swipe-body">
+        {lastTime && <p className="play-last">{lastTime}</p>}
         <PlayTimeBar game={game} available={available} compact />
         <div>
           <span className="play-kicker">{t('Generales')}</span>
@@ -98,10 +99,9 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard({
             </div>
           </div>
         )}
-        {(reasons.length > 0 || stale) && (
+        {reasons.length > 0 && (
           <ul className="play-reasons play-reasons-sm">
             {reasons.map((r) => <li key={r}>{ts(r)}</li>)}
-            {stale && <li>{stale}</li>}
           </ul>
         )}
       </div>

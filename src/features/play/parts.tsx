@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
 import { Avatar, CoverImage, cx, textOn } from '../../ui';
 import { useOnline } from './hooks';
 import { columnLetter, formatMinutes, gameMinutes, locate } from './logic';
+import { playedKind } from '../../../shared/played';
+import { ago } from '../library/format';
 import { locale, t } from '../../i18n';
 
 const PARTS = [
@@ -156,6 +158,15 @@ export function OfflineBanner({ failing, text }: { failing?: boolean; text?: str
  * La "carátula" de las tarjetas: la imagen si la hay y carga; debajo, siempre, la caja de color con el
  * nombre (lo que se queda si la imagen falla). Con imagen, el nombre va en un cartel blanco.
  */
+/** La última vez que salió a la mesa; aproximada si solo se sabe por la revisión del catálogo. */
+export function lastTimeText(game: Game): string {
+  const kind = playedKind(game);
+  if (kind === 'logged') return t('Última vez: {date}', { date: ago(game.lastPlayedOn!) });
+  if (kind === 'last_year') return t('Última vez: en el último año, más o menos');
+  if (kind === 'long_ago') return t('Última vez: hace más de un año, más o menos');
+  return t('Todavía sin estrenar');
+}
+
 export function GameFace({ game, className, children }: { game: Game; className?: string; children?: ReactNode }) {
   const color = game.colorPrimary ?? '#5b3bf0';
   return (

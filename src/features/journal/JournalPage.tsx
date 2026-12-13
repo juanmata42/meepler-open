@@ -1,12 +1,13 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { Play } from '../../../shared/types';
 import { useStore } from '../../lib/store';
 import { Avatar, Button, Card, EmptyState, GameBox, PageHeader, Spinner } from '../../ui';
 import { Choice } from '../library/common';
 import { lastPlayedText, shortDate } from '../library/format';
+import { FirstPlayer } from './FirstPlayer';
 import { PlayList } from './PlayList';
 import { PlaySheet, type PlayTarget } from './PlaySheet';
 import { companions, DUSTY_DAYS, dustyGames, playStats, suggestions } from './stats';
@@ -21,6 +22,8 @@ export function JournalPage() {
   const [tab, setTab] = useState<Tab>('history');
   const [target, setTarget] = useState<PlayTarget | null>(null);
   const [limit, setLimit] = useState(20);
+  const [choosing, setChoosing] = useState(false);
+  const stopChoosing = useCallback(() => setChoosing(false), []);
   // /partidas?apuntar=<gameId> abre directamente la hoja con ese juego.
   const asked = params.get('apuntar');
   const open: PlayTarget | null = target ?? (asked !== null ? { gameId: asked || undefined } : null);
@@ -28,7 +31,11 @@ export function JournalPage() {
   return (
     <>
       <PageHeader title={t('Partidas')} subtitle={plays ? tn(plays.length, '{n} apuntada', '{n} apuntadas') : undefined} />
-      <Button size="lg" className="journal-log" onClick={() => setTarget({})}>{t('+ Apuntar partida')}</Button>
+      <div className="journal-actions">
+        <Button size="lg" className="journal-log" onClick={() => setTarget({})}>{t('+ Apuntar partida')}</Button>
+        <Button size="lg" variant="die" className="journal-log" onClick={() => setChoosing(true)} data-tour="journal-first">{t('Seleccionar jugador inicial')}</Button>
+      </div>
+      {choosing && <FirstPlayer onClose={stopChoosing} />}
       <div data-tour="journal-views">
         <Choice
           label={t('Vista')}
