@@ -17,7 +17,7 @@ export interface TourStep {
 export const TOUR_STEPS: TourStep[] = [
   { route: '/', target: 'nav', title: t('Las secciones'), text: t('Desde aquí vais a cada parte: estanterías, jugar, ludoteca, partidas y ajustes.') },
   { route: '/', target: 'shelves-search', title: t('¿Dónde está?'), text: t('Buscad un juego o un objeto y se encenderá su hueco.') },
-  { route: '/', target: 'shelves-stage', title: t('Sacad una caja'), text: t('Tocad una caja y saldrá de su hueco, con su ficha. Las estanterías se configuran en Ajustes.') },
+  { route: '/', target: 'shelves-stage', title: t('Sacad una caja'), text: t('Acercad la pared con dos dedos, la rueda o los botones, y tocad una caja: saldrá con su ficha.') },
   { route: '/jugar', target: 'play-together', title: t('Decidid juntos'), text: t('Cada uno desliza en su móvil, a ciegas, hasta que coincidís. También pasando uno solo.') },
   { route: '/ludoteca', target: 'library-add', title: t('Vuestra ludoteca'), text: t('Todos vuestros juegos y libros. Desde aquí se añade uno a mano.') },
   { route: '/ludoteca', target: 'library-review', title: t('Revisar catálogo'), text: t('¿Habéis jugado? Juego a juego, como el swipe, para que las ideas acierten.') },

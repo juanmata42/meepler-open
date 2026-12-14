@@ -18,7 +18,6 @@
 .shelves-chip.is-small { min-height: 34px; font-size: 13px; font-weight: 700; }
 @media (min-width: 900px) {
   .shelves-chips { margin: 0; padding-left: 2px; padding-right: 4px; flex-wrap: wrap; }
-  .shelves-chip-wall { display: none; }
 }
 
 .shelves-icon-btn {
@@ -66,15 +65,42 @@
 .shelves-arrange-cta b { font-size: 16px; }
 .shelves-arrange-cta small { font-size: 12.5px; font-weight: 600; }
 @media (max-width: 899px) {
-  .is-hidden-mobile { display: none; }
-  .shelves-side.is-hidden-mobile { display: flex; }
-  .shelves-side.is-hidden-mobile .shelves-room { display: none; }
+  .is-hidden-mobile, .shelves-side .shelves-room { display: none; }
 }
 @media (min-width: 900px) {
   .shelves-layout { flex-direction: row; align-items: flex-start; }
   .shelves-stage { flex: 1.35; min-width: 0; position: sticky; top: 20px; }
   .shelves-stage .shelves-svg { max-height: 74dvh; }
   .shelves-side { flex: 1; min-width: 0; }
+}
+
+/* ---------- la pared entera, con zoom ---------- */
+.shelves-layout.is-wall { flex-direction: column; align-items: stretch; }
+.shelves-layout.is-wall .shelves-stage { position: static; flex: none; }
+.shelves-layout.is-wall .shelves-side { flex: none; }
+.shelves-explore-wall { display: flex; flex-direction: column; gap: 8px; }
+.shelves-explore-wall h3 { font-size: 14px; }
+.shelves-explore { position: relative; }
+.shelves-explore-view {
+  width: 100%; aspect-ratio: var(--wall-ratio); min-height: min(56dvh, 520px); max-height: 74dvh; overflow: clip;
+  border: var(--line); border-radius: var(--radius-lg); background: #f7f6f5; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.shelves-explore-view:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+.shelves-explore-view.is-zoomed { touch-action: none; cursor: grab; }
+.shelves-explore-view.is-zoomed:active { cursor: grabbing; }
+.shelves-explore-view .shelves-box { outline: none; -webkit-tap-highlight-color: transparent; }
+.shelves-explore-svg { display: block; width: 100%; height: 100%; }
+.shelves-stage .shelves-explore-svg .shelves-svg { width: auto; max-height: none; }
+.shelves-zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.shelves-zoom button {
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  border: var(--line); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-sm); color: inherit;
+}
+.shelves-zoom button:disabled { opacity: 0.45; cursor: default; }
+@media (min-width: 900px) {
+  .shelves-zoom { flex-direction: column; }
+  .shelves-layout.is-wall .shelves-side { flex-direction: row; }
+  .shelves-layout.is-wall .shelves-side > * { flex: 1; }
 }
 
 /* ---------- la estantería en SVG ---------- */

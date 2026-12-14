@@ -1,6 +1,6 @@
 // Meepler · © Juan Manuel Taboada Álvarez · Zoometrics (zoo-metrics.com) · MeowMetrics (meowmetrics.com)
 // Atribución obligatoria / attribution required: see LICENSE. Do not remove.
-// Portada: vuestras estanterías de frente. Toca una caja y sale de su hueco.
+// Portada: la pared entera (con zoom) o una estantería de frente. Toca una caja y sale de su hueco.
 import { locale, t, tn } from '../../i18n';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -15,6 +15,7 @@ import { itemText, itemWords } from './items';
 import { fold, placeName, roomName, useShelfViews, type CellView } from './model';
 import { ShelfSvg, shelfViewBox } from './ShelfSvg';
 import { groupByWall, roomOf, wallOf, wallsIn } from '../../../shared/wall';
+import { WallExplorer } from './WallExplorer';
 import { WallView } from './WallView';
 import { useProposalList } from '../proposals/data';
 import { loadRemembered, pickShelf, remember } from './remember';
@@ -27,7 +28,8 @@ export function ShelvesPage() {
   const toast = useToast();
   const views = useShelfViews();
   const [saved, setSaved] = useState(loadRemembered);
-  const [wall, setWall] = useState(false);
+  // Al entrar, la pared entera.
+  const [wall, setWall] = useState(true);
   const [pulled, setPulled] = useState<Pulled | null>(null);
   const [landed, setLanded] = useState<string | null>(null);
   const [lit, setLit] = useState<{ shelfId: string; col: number; row: number; gameId: string } | null>(null);
@@ -53,14 +55,14 @@ export function ShelvesPage() {
     return map;
   }, [views]);
 
-  /** Lleva la vista a la caja encendida (o a la estantería), también en horizontal si hay scroll. */
+  /** Lleva la vista a la caja encendida (o a la estantería), también en horizontal si hay scroll. La pared se encuadra sola. */
   const showLit = (gameId: string) =>
-    window.setTimeout(() => {
+    !wall && window.setTimeout(() => {
       const box = gameId ? stage.current?.querySelector(`[data-game="${CSS.escape(gameId)}"]`) : null;
       (box ?? stage.current)?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
     }, 50);
 
-  // Desde la ficha de un juego (?juego=id): su estantería, con la caja marcada.
+  // Desde la ficha de un juego (?juego=id): su sitio, con la caja marcada.
   const [params, setParams] = useSearchParams();
   const wanted = params.get('juego');
   useEffect(() => {
@@ -69,7 +71,6 @@ export function ShelvesPage() {
     const view = p && views.find((v) => v.shelf.id === p.shelfId);
     if (p && view) {
       setSaved((current) => remember(current, view.shelf));
-      setWall(false);
       setLit({ shelfId: p.shelfId, col: p.col, row: p.row, gameId: wanted });
       showLit(wanted);
     }
@@ -110,11 +111,25 @@ export function ShelvesPage() {
   /** "Pared 2" si su habitación tiene más de un muro. */
   const wallTag = (s: typeof shelf) => (wallsIn(data.shelves, s.room).length > 1 ? wallOf(s) : null);
 
+  const openFront = (cell: CellView) => {
+    setLit(null);
+    playSound('take');
+    setOpened({ shelfId: cell.shelf.id, col: cell.col, row: cell.row });
+  };
+  const groups = groupByWall(views, (v) => v.shelf);
+  const total = views.reduce((n, v) => n + v.count, 0);
+  const hint = (text: string) => (
+    <p className="shelves-hint">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.8 1.8 0 0 1 3.6 0V11" /><path d="M12.6 10V8.6a1.8 1.8 0 0 1 3.6 0V11" /><path d="M16.2 10.4a1.8 1.8 0 0 1 3.6 0V15a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-4.8-2.4L4.6 15.4a1.8 1.8 0 0 1 2.8-2.2L9 15" /></svg>
+      {text}
+    </p>
+  );
+
   return (
     <>
       <PageHeader
         title={t('Vuestras estanterías')}
-        subtitle={`${shelf.name} · ${shelf.cols} × ${shelf.rows}${roomOf(shelf) !== shelf.name ? ` · ${roomName(roomOf(shelf))}` : ''}${wallTag(shelf) ? ` · ${wallTag(shelf)}` : ''}`}
+        subtitle={wall ? `${t('Pared')} · ${tn(total, '{n} caja', '{n} cajas')}` : `${shelf.name} · ${shelf.cols} × ${shelf.rows}${roomOf(shelf) !== shelf.name ? ` · ${roomName(roomOf(shelf))}` : ''}${wallTag(shelf) ? ` · ${wallTag(shelf)}` : ''}`}
         actions={limited ? undefined : (
           <Link to="/ajustes/estanterias" className="shelves-icon-btn" aria-label={t('Configurar estanterías')} title={t('Configurar estanterías')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2.2" /><circle cx="8" cy="17" r="2.2" /></svg>
@@ -125,7 +140,6 @@ export function ShelvesPage() {
       <Search
         onFoundCell={(shelfId, col, row) => {
           choose(shelfId);
-          setWall(false);
           setLit({ shelfId, col, row, gameId: '' });
           showLit('');
         }}
@@ -137,13 +151,16 @@ export function ShelvesPage() {
             return;
           }
           choose(p.shelfId);
-          setWall(false);
           setLit({ shelfId: p.shelfId, col: p.col, row: p.row, gameId });
           showLit(gameId);
         }}
       />
 
       <div className="shelves-chips" role="tablist" aria-label={t('Estanterías')}>
+        <button type="button" role="tab" aria-selected={wall} className={cx('shelves-chip', 'shelves-chip-wall', wall && 'is-on')} onClick={() => setWall(true)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true"><rect x="3" y="9" width="7" height="11" rx="1" /><rect x="13" y="13" width="8" height="7" rx="1" /><path d="M2 21h20" /></svg>
+          <span><b>{t('Pared')}</b><small>{t('cómo están')}</small></span>
+        </button>
         {views.map((v) => (
           <button
             key={v.shelf.id}
@@ -163,14 +180,32 @@ export function ShelvesPage() {
             </span>
           </button>
         ))}
-        <button type="button" role="tab" aria-selected={wall} className={cx('shelves-chip', 'shelves-chip-wall', wall && 'is-on')} onClick={() => setWall(!wall)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true"><rect x="3" y="9" width="7" height="11" rx="1" /><rect x="13" y="13" width="8" height="7" rx="1" /><path d="M2 21h20" /></svg>
-          <span><b>{t('Pared')}</b><small>{t('cómo están')}</small></span>
-        </button>
       </div>
 
-      <div className="shelves-layout">
-        <section className={cx('shelves-stage', wall && 'is-hidden-mobile')} ref={stage} data-tour="shelves-stage" aria-label={t('Estantería {name}', { name: shelf.name })}>
+      <div className={cx('shelves-layout', wall && 'is-wall')}>
+        <section className="shelves-stage" ref={stage} data-tour="shelves-stage" aria-label={wall ? t('Pared') : t('Estantería {name}', { name: shelf.name })}>
+          {wall ? (
+            <>
+              {groups.flatMap(({ room, walls }) => walls.map(({ wall: name, items }) => (
+                <div key={`${room}/${name}`} className="shelves-explore-wall">
+                  {(groups.length > 1 || walls.length > 1) && <h3>{walls.length > 1 ? `${roomName(room)} · ${name}` : roomName(room)}</h3>}
+                  <WallExplorer
+                    label={`${roomName(room)} · ${name}`}
+                    views={items}
+                    gameById={gameById}
+                    onPick={pick}
+                    onFront={openFront}
+                    openCell={opened}
+                    ghostGameId={pulled?.gameId}
+                    landedGameId={landed}
+                    lit={lit}
+                  />
+                </div>
+              )))}
+              {hint(t('Acerca con dos dedos, la rueda o los botones, y toca una caja para sacarla.'))}
+            </>
+          ) : (
+            <>
           <div className={cx('shelves-scroll', wide > 0 && 'is-wide')} style={wide ? ({ '--shelf-min': `${wide}px` } as CSSProperties) : undefined}>
           <ShelfSvg
             view={active!}
@@ -180,28 +215,23 @@ export function ShelvesPage() {
             landedGameId={landed}
             litCell={lit && lit.shelfId === shelf.id ? lit : null}
             litGameId={lit?.gameId}
-            onFront={(cell) => {
-              setLit(null);
-              playSound('take');
-              setOpened({ shelfId: cell.shelf.id, col: cell.col, row: cell.row });
-            }}
+            onFront={openFront}
             openCell={opened && opened.shelfId === shelf.id ? opened : null}
           />
           </div>
           <div className="shelves-floor" />
-          <p className="shelves-hint">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.8 1.8 0 0 1 3.6 0V11" /><path d="M12.6 10V8.6a1.8 1.8 0 0 1 3.6 0V11" /><path d="M16.2 10.4a1.8 1.8 0 0 1 3.6 0V15a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-4.8-2.4L4.6 15.4a1.8 1.8 0 0 1 2.8-2.2L9 15" /></svg>
-            {active!.count ? t('Toca una caja y saldrá de su hueco.') : limited ? t('Vacía.') : t('Vacía: colocad cajas desde «Ordenar» o moviéndolas desde otra estantería.')}
-          </p>
+          {hint(active!.count ? t('Toca una caja y saldrá de su hueco.') : limited ? t('Vacía.') : t('Vacía: colocad cajas desde «Ordenar» o moviéndolas desde otra estantería.'))}
           <div className="shelves-stats">
             <span className="shelves-stat is-die">{tn(active!.count, '{n} caja', '{n} cajas')}</span>
             <span className="shelves-stat">{tn(active!.free, '{n} hueco libre', '{n} huecos libres')}</span>
             {active!.hidden > 0 && <span className="shelves-stat">{t('{n} tras cajón o puerta', { n: active!.hidden })}</span>}
           </div>
+            </>
+          )}
         </section>
 
-        <section className={cx('shelves-side', !wall && 'is-hidden-mobile')} aria-label={t('Pared')}>
-          {groupByWall(views, (v) => v.shelf).map(({ room, walls }) => (
+        <section className="shelves-side" aria-label={wall ? t('Ordenar las estanterías') : t('Pared')}>
+          {!wall && groups.map(({ room, walls }) => (
             <div key={room} className="shelves-room">
               <h3>{walls.length > 1 ? roomName(room) : t('Pared · {room}', { room: roomName(room) })}</h3>
               {walls.map(({ wall: name, items }) => (
@@ -212,10 +242,7 @@ export function ShelvesPage() {
                     views={items}
                     gameById={gameById}
                     selectedId={shelf.id}
-                    onSelect={(id) => {
-                      choose(id);
-                      setWall(false);
-                    }}
+                    onSelect={choose}
                   />
                 </div>
               ))}
